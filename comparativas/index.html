@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#102522"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Comparativas de Alboraya Virtual · Iván + XQC 65K</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--oro:#ffcd86;--papel:#fff7e6;--menta:#b9d1c9;background:#0a1c1c}body{margin:0 auto;width:min(1140px,94%);font:1rem/1.45 system-ui,sans-serif;color:var(--papel);padding:0 0 1.5rem}header,nav,footer,.rotulo,.controles{display:flex;align-items:center;gap:1rem;justify-content:space-between}header{padding:1rem 0;border-bottom:1px solid #3a514b}a{color:inherit;text-underline-offset:.2rem}header b{font-size:1.28rem;letter-spacing:-.04em}em{font-family:Georgia,serif;color:var(--oro)}a.jugar,button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;background:transparent;color:inherit;border:1px solid #5b7369;border-radius:2rem;padding:.53rem 1.12rem;font:600 .94rem system-ui;cursor:pointer}a.jugar,button[aria-pressed=true]{background:var(--oro);border-color:var(--oro);color:#182a26}button:hover,a.jugar:hover{border-color:white}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:3px}h1{font-size:clamp(1.7rem,3.8vw,3rem);line-height:1.08;letter-spacing:-.042em;margin:.9rem 0 .45rem}p{margin:.4rem 0;color:var(--menta)}.rotulo{align-items:flex-end;margin-bottom:1rem}nav{gap:.4rem;flex-wrap:wrap;justify-content:flex-end}select{font:600 1rem system-ui;border:none;border-bottom:1px solid #58756a;background:#102b28;padding:.66rem .5rem;min-height:44px;color:var(--papel);max-width:100%}
+main{width:min(100%,117vh);margin:auto}figure{position:relative;overflow:hidden;margin:0;background:#112825;aspect-ratio:16/9;border-radius:.75rem;--split:43%;isolation:isolate}figure img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;user-select:none;pointer-events:none}#antes{clip-path:inset(0 calc(100% - var(--split)) 0 0)}.etiqueta{position:absolute;top:3%;background:#10201ee8;color:white;border:1px solid #ffffff44;font-size:.88rem;font-weight:650;border-radius:.4rem;padding:.34rem .68rem;pointer-events:none}.izq{left:2%}.der{right:2%;color:var(--oro)}#guia{width:3px;height:100%;position:absolute;background:var(--papel);left:var(--split);top:0;transform:translateX(-50%);pointer-events:none;box-shadow:0 0 9px #0008}#guia span{position:absolute;top:50%;left:50%;width:44px;height:44px;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;background:var(--papel);box-shadow:0 3px 12px #0006;color:#102522;font-size:1.4rem;font-weight:800}input{cursor:ew-resize;opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;touch-action:pan-y}figure:focus-within{outline:3px solid var(--oro);outline-offset:3px}.controles{margin-top:.7rem;gap:.45rem;flex-wrap:wrap}.controles div{display:flex;gap:.45rem}#detalle{font-weight:550;margin:.75rem 0;color:var(--papel)}footer{border-top:1px solid #3a514b;margin-top:1rem;padding-top:1rem;font-size:.88rem;color:var(--menta);flex-wrap:wrap}
+@media(max-width:870px){.rotulo{display:block}.rotulo nav{justify-content:flex-start;margin-top:.7rem}button,header a.jugar{padding:.52rem .88rem}nav{gap:.38rem}}@media(max-width:560px){body{width:94%}header{padding:.8rem 0}header b{font-size:1.08rem}.rotulo nav button{flex:1;padding:.46rem .36rem;font-size:.87rem}.controles select{width:100%}.controles div{width:100%;justify-content:space-between}.etiqueta{font-size:.77rem}#guia span{width:36px;height:36px}footer{gap:.5rem}.rotulo p{font-size:.91rem}}@media(max-height:520px) and (orientation:landscape){header{padding:.35rem 0}.rotulo{margin:.3rem 0;display:flex;align-items:center}.rotulo h1{font-size:1.4rem}.rotulo p{display:none}.rotulo nav{margin:0}main{width:min(100%,136vh)}}
+</style></head>
+<body><header><b>Alboraya <em>Virtual</em></b><a class="jugar" href="../">Jugar ahora</a></header>
+<div class="rotulo"><div><h1>Antes y ahora</h1><p>Arrastra la línea para comparar la V15 con Iván + XQC 65K.</p></div>
+<nav aria-label="Lugar"><button aria-pressed="true">Eclipse</button><button aria-pressed="false">Trencadís</button><button aria-pressed="false">Ateneu</button></nav></div>
+<main><figure><img id="ahora" alt=""><img id="antes" alt=""><span class="etiqueta izq">V15</span><span class="etiqueta der">Iván + 65K</span><div id="guia"><span aria-hidden="true">‹ ›</span></div><input id="separador" type="range" min="0" max="100" value="43" aria-label="Porcentaje visible de V15"></figure>
+<div class="controles"><select id="foto" aria-label="Escoge un encuadre"></select><div><button id="anterior">Anterior</button><button id="siguiente">Siguiente</button></div></div>
+<p id="detalle" aria-live="polite"></p>
+<a id="abrir" href="../?ir=eclipse">Probar el Eclipse</a></main>
+<footer><span>Capturas del juego · Misma cámara, luz y calidad alta · 1600 × 900</span><span>XQC-e385c50c824b · <a href="../creditos.txt">Créditos</a></span></footer>
+<script>
+const escenas=[["ECL", "Frontal del Eclipse", 0, "Compara las ópticas, la toma frontal y el perfil del capó."], ["ECL-perfil", "Llantas del Eclipse", 0, "Mira las llantas y cómo encajan las ruedas en los pasos de rueda."], ["ECL-zaga", "Trasera del Eclipse", 0, "Fíjate en el alerón y en los pilotos traseros."], ["ECL-cabina", "Al volante", 0, "Compara el cuadro, el volante y los materiales del salpicadero."], ["PAV", "Trencadís desde la plaza", 1, "Observa la cubierta y el frente del pabellón desde el acceso."], ["PAV-calle", "Esquina del pabellón", 1, "Sigue la fachada desde la calle hasta el encuentro con la cubierta."], ["PAV-dentro", "Pista del Trencadís", 1, "Compara la pista, el techo y la luz en el interior."], ["ATE", "Entrada del Ateneu", 2, "Fíjate en el acceso peatonal y en la fachada principal."], ["ATE-calle", "Ateneu desde la calle", 2, "Compara el volumen del edificio, los huecos y la esquina."], ["ATE-dentro", "Recepción del Ateneu", 2, "Observa el espacio disponible y los materiales de la planta baja."], ["columpios", "Zona de encuentro", 2, "Mira los asientos y el entorno de la zona de networking."]]
+const $=s=>document.querySelector(s),mov=$('#separador'),lista=$('#foto'),botones=[...document.querySelectorAll('nav button')]
+for(const [i,[id,t]] of escenas.entries())lista.add(new Option(String(i+1).padStart(2,'0')+' / '+String(escenas.length).padStart(2,'0')+'   '+t,i))
+function mostrar(k){
+ const n=(k+escenas.length)%escenas.length
+ const [id,t,j,v]=escenas[n]
+ lista.value=n
+ for(const [sel,tipo] of [['#antes','v15'],['#ahora','65k']]){
+  $(sel).alt=t+' · '+tipo.toUpperCase()
+  $(sel).src=tipo+'/'+id+'.jpg'
+ }
+ botones.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===j)))
+ $('#abrir').href='../?ir='+['eclipse','pabellon','networking'][j]
+ $('#abrir').textContent=['Probar el Eclipse','Visitar el Trencadís','Visitar el Ateneu'][j]
+ $('#detalle').textContent=v
+}
+mov.oninput=()=>{
+ $('figure').style.setProperty('--split',mov.value+'%')
+ mov.setAttribute('aria-valuetext',mov.value+'% de V15 y '+(100-mov.value)+'% de 65K')
+ $('.izq').hidden=+mov.value<21
+ $('.der').hidden=+mov.value>71
+}
+lista.onchange=()=>mostrar(+lista.value)
+$('#anterior').onclick=()=>mostrar(+lista.value-1)
+$('#siguiente').onclick=()=>mostrar(+lista.value+1)
+botones.forEach((b,i)=>b.onclick=()=>mostrar(escenas.findIndex(e=>e[2]===i)))
+mostrar(0);mov.oninput()
+</script></body></html>
