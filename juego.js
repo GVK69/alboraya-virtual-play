@@ -585,6 +585,10 @@ function destinoFlota95(){
  }else menu95()
 }
 function enter(){
+ if(window.Kosmo47&&ready&&!active&&!abrirPartidas10&&!window.inicioCW)return entrarKosmo47()
+ return entrarJuego47()
+}
+function entrarJuego47(){
  if(espera28)return
  if((modoMovil28||renderer.capabilities?.isWebGL2)&&ready&&!active&&!fin12){
   esperarCiudad28(enter)
@@ -16171,12 +16175,13 @@ function portada13(){
  world.onpointerdown=world.onpointermove=world.onpointerup=world.onwheel=null
  const ligera=modoMovil28&&!fin12
  panel.classList.toggle('ligera28',ligera)
- const auto=!destinoWeb65&&!ligera&&inicioV13.primera&&!new URLSearchParams(location.search).has('visita')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const auto=!destinoWeb65&&!window.Kosmo47&&!ligera&&inicioV13.primera&&!new URLSearchParams(location.search).has('visita')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  inicioV13.primera=false
  paseV13(!ligera&&(repetir||auto))
  botonBanda13()
  tam10?.disconnect();resize();if(!modoMovil28)precargar12()
  window.addEventListener('keydown',teclaCineV13,true)
+ if(window.Kosmo47)inicioKosmo47()
 }
 function teclaCineV13(e){
  if(!titulo13||modal.open||e.repeat||!inicioV13.pase)return
@@ -16193,6 +16198,7 @@ function paseV13(on){
  panel.classList.toggle('rotuloV13',!on)
  $('cine11').textContent=on?'Saltar':'Ver introducción'
  $('avanceCineV13').style.transform='scaleX(0)'
+ if(!on&&window.Kosmo47&&!window.Kosmo47.visible&&!viajeKosmo47)window.Kosmo47.mostrar()
  if(!on&&document.activeElement===$('cine11'))$('crear13').focus({preventScroll:true})
 }
 function recorrido11(){
@@ -16210,6 +16216,7 @@ function recorrido11(){
 }
 function salirCine13(){
  if(!titulo13)return
+ if(window.Kosmo47?.visible)window.Kosmo47.ocultar()
  window.removeEventListener('keydown',teclaCineV13,true)
  titulo13=false;inicioV13.pase=false
  if(cine13){
@@ -16379,6 +16386,7 @@ function actoresV13(c,t,quiet){
  }
 }
 function drawHero13(t){
+ if(window.Kosmo47?.visible||window.Kosmo47?.esperando)return
  if(!titulo13||!fin12)return
  const c=cine13??=prepararCineV13(),v=c.cam
  const quiet=!c.pase&&matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -20017,7 +20025,12 @@ function leerMandoV1(dt){
   }else if(flanco(1))volverMando5()
   else if(!salon)navegarV2(modal,flanco,B,eje,dt)
  }else if(hud.hidden){
-  if(flanco(1))volverEditor5()
+  if(window.Kosmo47?.visible){
+   if(flanco(1)){
+    if(!$('k-lista').hidden)$('k-menu').click()
+    foco5($('k-entrar'))
+   }else navegarV2(window.Kosmo47.main,flanco,B,eje,dt)
+  }else if(flanco(1))volverEditor5()
   else navegarV2(panel,flanco,B,eje,dt)
  }else if(flanco(9)&&!pausa13){
   panelManu()
@@ -32357,6 +32370,7 @@ function foco5(el){
  el.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'})
 }
 function inicial5(raiz,lista=opciones5(raiz)){
+ if(raiz===window.Kosmo47?.main)return $('k-entrar')
  if(raiz===panel&&$('rutaXQC'))return $('rutaXQC')
  if(raiz===modal&&$('banco15'))return $('ang15')
  if(raiz===modal&&$('p37XQC'))return $('p37XQC')
@@ -36314,7 +36328,7 @@ function reflexionV13(on,t){
 function mezclar7(){
  if(!ac)return
  const a=sonido7,t=ac.currentTime
- const presentacion=titulo13&&cine13&&!cine13.precarga&&inicioV13.sonido
+ const presentacion=titulo13&&(window.Kosmo47?.visible||cine13&&!cine13.precarga)&&inicioV13.sonido
  const escuchar=(presentacion||active&&!hud.hidden)&&!modal.open&&!a.fuera&&!document.hidden&&ajustes.volumen>0
  fundir7(master,escuchar?ajustes.volumen:0,t,.016)
 
@@ -45988,7 +46002,7 @@ function guardarPuntoV10(i,confirmado=false){
 
  if(auto&&!buque&&!aparcado&&(c?(c.caida5||c.rebote5||c.roce>0||!libre8(c)):(exterior9()&&!paso8(x,-z))))return false
  const punto=[c?c.x:x,c?c.z:-z,c?pi-c.a:yaw]
- const s={v:1,cristales121:vitrinas3.map(m=>m.userData.roto121?2:m.material===fractura3?1:0),ficha:copia10(),fecha:Date.now(),lugar:nombreVia9()||'Alboraia',vida:estado4().salud,punto,planta:planta9,local:salonActual9,puerta:openDoor,bolsa:bolsaV2(),look:personal9(),casa:despensa9(),energia:energiaV2,marca:marcaLibre8,vehiculo:c&&[autos8.indexOf(c),c.id,c.a,c.dano||0,c.bateria??null,!!c.tomado10,c.start,c.tires.map(t=>t.g.scale.y<.8),!!c.rotura10?.visible],orden:orden3.nivel}
+ const s={v:1,cristales121:vitrinas3.map(m=>m.userData.roto121?2:m.material===fractura3?1:0),ficha:copia10(),fecha:Date.now(),lugar:nombreVia9()||'Alboraia',vida:estado4().salud,punto,vista47:{first,pitch,zoom},planta:planta9,local:salonActual9,puerta:openDoor,bolsa:bolsaV2(),look:personal9(),casa:despensa9(),energia:energiaV2,marca:marcaLibre8,vehiculo:c&&[autos8.indexOf(c),c.id,c.a,c.dano||0,c.bateria??null,!!c.tomado10,c.start,c.tires.map(t=>t.g.scale.y<.8),!!c.rotura10?.visible],orden:orden3.nivel}
 
  if(first&&!c&&!modo3&&!pasajeroXQC&&[0,1,2].some(junto95))s.vistaLabXQC=pitch
 
@@ -46192,6 +46206,11 @@ function cargarPuntoV10(i,recuperar=false){
    if(paso8(l,h)){x=l;z=-h;ok=true;break}
   }
   if(!ok)resetView()
+ }
+
+ if(s.vista47&&typeof s.vista47.first==='boolean'&&Number.isFinite(s.vista47.pitch)&&Number.isFinite(s.vista47.zoom)){
+  first=s.vista47.first;blend=first?0:1;pitch=limit8(s.vista47.pitch,-1.45,1.45)
+  zoom=limit8(s.vista47.zoom,.25,8);armLength=first?0:zoom
  }
  if(!piloto8&&Number.isFinite(s.vistaLabXQC)&&[0,1,2].some(junto95)){
   first=true;blend=0;pitch=limit8(s.vistaLabXQC,-1.35,1.35)
@@ -55638,7 +55657,7 @@ function reanudarAudio131(e){
 }
 function girar131(){
  if(!pantallaTactil131)return
- const vertical=innerHeight>innerWidth
+ const vertical=innerHeight>innerWidth&&!window.Kosmo47
  if(vertical===tacto131.vertical)return
  const el=$('giro131')
  tacto131.vertical=vertical
@@ -55673,7 +55692,7 @@ function instalarGiro131(){
  document.body.append(el)
  for(const tipo of ['resize','orientationchange','pageshow'])window.addEventListener(tipo,girar131)
  screen.orientation?.addEventListener?.('change',girar131)
- document.addEventListener('pointerdown',()=>{if(!tacto131.vertical)horizontal131()},{once:true,capture:true})
+ document.addEventListener('pointerdown',()=>{if(!tacto131.vertical&&!window.Kosmo47)horizontal131()},{once:true,capture:true})
  document.addEventListener('visibilitychange',reanudarAudio131)
  document.addEventListener('pointerdown',reanudarAudio131,{capture:true})
  document.addEventListener('keydown',reanudarAudio131,{capture:true})
@@ -76339,9 +76358,299 @@ function cotaMarXQC(u,v){
  if(h>=0)return h
 }
 ;
+
+
+let viajeKosmo47=null
+function inicioKosmo47(){
+ const K=window.Kosmo47
+ if(!K.visible)K.mostrar()
+
+ queueMicrotask(()=>{
+  if(!titulo13||viajeKosmo47)return
+  K.conectar({
+   opciones(){
+    const lista=[['cuentas13','Mis perfiles']]
+    if($('rutaXQC'))lista.push(['personalizar','Crear mi avatar'])
+    if($('editar13'))lista.push(['editar13','Editar avatar'])
+    if($('cargaPortada10'))for(const i of [4,1,2,3]){
+     const s=leerPartidaV10(i)
+     if(s)lista.push(['partida'+i,(i===4?'Automática':'Partida 0'+i)+' · '+(s.lugar||K.cfg.nombre)])
+    }
+    return lista.concat([['explorar96','Flota y ciudad'],['ajusteGrafico95','Gráficos'],['cine11','Paseo por el estudio']])
+   },
+   elegir(k){
+    if(!titulo13||viajeKosmo47||modal.open)return
+    if(/^partida[1-4]$/.test(k)){
+     const i=Number(k.at(-1))
+     if(leerPartidaV10(i)){reanudar123=i;enter()}
+     else K.mensaje('La partida ya no está disponible.')
+     return
+    }
+    if(k==='crear13'&&$('rutaXQC'))return jugarWeb65()
+    if(k==='personalizar')k='crear13'
+    if(k==='cine11')K.ocultar()
+    $(k)?.click()
+   },
+   audio(on){if(on!==inicioV13.sonido)activarBanda13()}
+  })
+ })
+}
+function entrarKosmo47(){
+ if(viajeKosmo47)return
+ const s=reanudar123&&leerPartidaV10(reanudar123)
+ viajeKosmo47={fase:'carga',costa:s&&s.punto[0]>800&&!enCasa132(...s.punto)&&!enSalon9(...s.punto)}
+ window.Kosmo47.preparar()
+
+ sound()
+}
+function cargarKosmo47(v){
+ const fin=performance.now()+11
+ do{
+  if(!fin12)lote12()
+  else if(v.costa&&!costaV2.grupo){
+   preparacion5??=generarCosta5()
+   if(preparacion5.next().done)preparacion5=null
+  }else{
+   entrarJuego47()
+   hud.inert=true
+   v.fase='encuadre'
+   return
+  }
+ }while(performance.now()<fin)
+}
+function accesoKosmo47(){
+ const plano=window.Kosmo47.cfg.camara
+ if(enGaraje5(x,-z))return [vado5.x,vado5.z-1.6,Math.PI]
+ if(enCasa132())return destinosCostaV2[32].slice(1)
+ if(enSalon9(x,-z)){
+  const b=bajos124[salonActual9]||bajos124[0]
+  return [...b.puerta,b.ang]
+ }
+ if(!exterior9())return plano.acceso
+ return null
+}
+
+
+function planoKosmo47(u,w){
+ const K=window.Kosmo47,m=K.cfg.camara.metros
+ if(u>800){
+  const [i,j]=aAtlas23([0,0]),[a,b]=aAtlas23([u,w])
+  let capas
+  if(a<2920||a>5590||b<8630||b>10500){
+   capas=Object.fromEntries(Object.keys(K.cfg.trazado).filter(k=>['via','calle','senda','water','verde','building'].includes(k)).map(k=>[k,K.capa(territorio[0][k])]))
+  }
+  return {i,j,giro:0,capas}
+ }
+ const giro=pi+az19
+ const i=4218.53+(27*cx19-10*sx19)/m,j=10140.03+(27*sx19+10*cx19)/m
+ const casas=new Path2D(),vias=[]
+ for(const [,pts] of red14.edificios){
+  casas.moveTo(...pts[0])
+  for(let n=1;n<pts.length;n++)casas.lineTo(...pts[n])
+  casas.closePath()
+ }
+ for(const [,pts,ancho] of red14.vias)vias.push([K.capa([pts.flat()]),ancho])
+ return {i,j,giro,local:{i,j,giro,casas,vias,alpha:0}}
+}
+const interpolar47=(a,b,t)=>a+(b-a)*t
+function curva47(t,a,b){
+ const s=Math.max(0,Math.min(1,(t-a)/(b-a)))
+ return s*s*(3-2*s)
+}
+
+
+function columnaKosmo47(v){
+ const p=v.fin.position,libre=(u,w,h)=>{
+  if(u>800)return sueloCostaV2(u,w,.21)
+  return acera8(u,w,.2,h,.08)&&!arboleda17.some(t=>t.visible&&Math.hypot(u-t.position.x,w-t.position.z)<(h<2?.36:2.55))
+ }
+ const paso=(u,w)=>{
+  for(let h of [2.4,4,7,12,18,26])if(!libre(u,w,h))return false
+  return true
+ }
+ const a=p.x,b=p.z
+ let u=a,w=b
+
+ if(a<30&&a> -45&&b>=.5&&b<11&&paso(a,9.85))w=9.85
+ else if(!paso(a,b)){
+  buscar:for(let r=1;r<=12;r+=1)for(let k=0;k<12;k++){
+   const l=a+r*Math.cos(k*pi/6),d=b+r*Math.sin(k*pi/6)
+   if(paso(l,d)){u=l;w=d;break buscar}
+  }
+ }
+ if(!paso(u,w))v.corte=true
+
+
+ for(let n=0;n<=36;n++){
+  const t=.63+n*.01,k=curva47(t,.63,.982)
+  const h=p.y+(window.Kosmo47.cfg.camara.cenit-p.y)*((1-t)/.677)**2.95
+  if(!libre(interpolar47(u,a,k),interpolar47(w,b,k),h)){
+   v.corte=true;break
+  }
+ }
+ return [u,w]
+}
+function armarKosmo47(v){
+ const acceso=accesoKosmo47()
+ v.fin=cam.clone()
+ v.interior=!!acceso
+ if(acceso){
+  const [u,w,a]=acceso
+  v.fin.position.set(u-3.1*Math.sin(a),1.69,w+3.1*Math.cos(a))
+  v.fin.rotation.set(-.04,-a,0,'YXZ')
+ }
+ const f=v.fin.position
+ v.vista=v.fin.clone();v.plano=planoKosmo47(f.x,f.z)
+ v.columna=columnaKosmo47(v)
+ v.giro=new T.Euler().setFromQuaternion(v.fin.quaternion,'YXZ').y
+ v.fase='vuelo'
+}
+function tomaKosmo47(v,t){
+ const K=window.Kosmo47,cfg=K.cfg.camara,base=K.base
+ const vista=v.vista,fin=v.fin,p=fin.position,pl=v.plano,m=cfg.metros
+ const paso=curva47(t,0,.323),inclinacion=curva47(t,.49,1)
+
+
+ const desfase=v.giro-(base.a+pl.giro)
+ const rumbo=base.a+Math.atan2(Math.sin(desfase),Math.cos(desfase))*curva47(t,.075,.82)
+ const kFin=innerHeight*m/(2*cfg.cenit*Math.tan(cam.fov*pi/360))
+ const acercamiento=Math.max(0,(t-.323)/.677)
+ const altura=p.y+(cfg.cenit-p.y)*Math.pow(1-acercamiento,2.95)
+ const k=base.k*(kFin/base.k)**paso*cfg.cenit/altura
+ const d=v.corte?0:curva47(t,.63,.982)
+ const u=interpolar47(v.columna[0],p.x,d),w=interpolar47(v.columna[1],p.z,d)
+ const co=Math.cos(pl.giro),si=Math.sin(pl.giro)
+ const i=pl.i+(co*u-si*w)/m,j=pl.j+(si*u+co*w)/m
+
+
+ const hito=K.cfg.ruta[cfg.hito],inicio=K.cfg.ruta[0]
+ const peso=hito&&Math.hypot(i-inicio[0],j-inicio[1])<120?2*paso*(1-paso):0
+ const eje=(a,b,h)=>interpolar47(a,b,paso)+peso*(h-(a+b)/2)
+ const plano={
+  x:eje(base.x,i,hito?.[0]??0),z:eje(base.z,j,hito?.[1]??0),
+  a:rumbo,k,cx:interpolar47(base.cx,innerWidth/2,curva47(t,0,.235)),
+  cy:interpolar47(base.cy,innerHeight/2,paso),local:pl.local,
+  capas:pl.capas
+ }
+ if(pl.local)pl.local.alpha=curva47(t,.175,.306)
+ vista.fov=cam.fov;vista.aspect=cam.aspect;vista.far=Math.max(cam.far,altura*3.7)
+ vista.updateProjectionMatrix()
+ vista.position.set(u,altura,w)
+ vista.rotation.set(-pi/2,rumbo+pl.giro,0,'YXZ')
+ vista.quaternion.slerp(fin.quaternion,inclinacion)
+ return plano
+}
+
+
+
+function exteriorKosmo47(v){
+ const ojo=v.fin.position,previos=[]
+ function ver(g,on){
+  if(g&&g.visible!==on){previos.push([g,g.visible]);g.visible=on}
+ }
+ ver(escena8,true)
+ for(const t of tramos17){
+  const esfera=t.isInstancedMesh?t.boundingSphere:t.geometry.boundingSphere
+  if(esfera&&Math.abs(esfera.center.x)<600)ver(t,esfera.center.distanceTo(ojo)-esfera.radius<163)
+ }
+ for(const t of arboleda17)ver(t,Math.hypot(ojo.x-t.position.x,ojo.z-t.position.z)<100)
+ for(const p of niveles9){
+  const d=Math.hypot(p.x-ojo.x,p.z-ojo.z)
+  ver(p.g,!p.montar&&d<55)
+  ver(p.back,!p.g?.visible&&d<170)
+ }
+ ver(dentroLocal8,Math.hypot(ojo.x,ojo.z)<34)
+ const sol=sun.position.clone(),objetivo=sun.target.position.clone(),fuerza=sun.intensity
+ const u=ambManu.sky?.material.uniforms
+ if(u)sun.intensity=2.35*u.dia.value*(1-u.nubes.value)
+ sun.target.position.set(ojo.x,0,ojo.z)
+ sun.position.copy(sun.target.position).add(ambManu.dir||V8(14.5,31,3.85))
+ sun.target.updateMatrixWorld()
+ return ()=>{
+  for(const [g,on] of previos)g.visible=on
+  sun.position.copy(sol);sun.target.position.copy(objetivo);sun.target.updateMatrixWorld()
+  sun.intensity=fuerza
+ }
+}
+function pintarKosmo47(v,t){
+ const vista=v.vista,niebla=S.fog,antes=niebla?.density,cielo=ambManu.sky
+ const pos=cielo?.position.clone(),sombras=renderer.shadowMap,auto=sombras.autoUpdate
+ const restaurar=v.interior&&exteriorKosmo47(v),previo=pintando121
+ try{
+  if(niebla?.isFogExp2)niebla.density=interpolar47(Math.min(.0027,antes),antes,curva47(t,.5,.94))
+  if(cielo)cielo.position.copy(vista.position)
+
+  sombras.autoUpdate=false
+  if(v.interior&&!v.sombraAcceso){sombras.needsUpdate=true;v.sombraAcceso=true}
+  pintando121=true
+  imagenV1(vista)
+ }finally{
+  pintando121=previo
+  sombras.autoUpdate=auto
+  if(niebla?.isFogExp2)niebla.density=antes
+  if(cielo)cielo.position.copy(pos)
+  if(restaurar)restaurar()
+ }
+}
+function recuperarKosmo47(v){
+ if(v.sombraAcceso){renderer.shadowMap.needsUpdate=true;v.sombraAcceso=false}
+}
+function entregarKosmo47(){
+ recuperarKosmo47(viajeKosmo47)
+ viajeKosmo47=null
+ window.Kosmo47.terminado()
+ hud.inert=false
+ keys={};joy=[0,0];dirty=true
+ if(!modal.open)world.focus({preventScroll:true})
+ return false
+}
+function pasoKosmo47(now){
+ const K=window.Kosmo47,v=viajeKosmo47
+ try{
+  if(v.fase==='carga'){cargarKosmo47(v);return true}
+  if(!active||modal.open)return entregarKosmo47()
+
+  if(v.fase==='encuadre'){v.fase='listo';return false}
+  if(v.fase==='listo'&&piloto8&&fase8!=='volante')return false
+  if(K.omitido||K.quiet.matches){
+   v.salto??=now
+   const f=curva47(now,v.salto,v.salto+180)
+   if(f>=1)return entregarKosmo47()
+   K.mensaje('');K.main.style.opacity=String(1-f)
+   recuperarKosmo47(v);imagenV1()
+   return true
+  }
+  if(v.fase==='listo'){
+   armarKosmo47(v)
+   tomaKosmo47(v,.34)
+   pintarKosmo47(v,.34)
+   return true
+  }
+  v.inicio??=now
+  const t=Math.min(1,(now-v.inicio)/K.cfg.camara.duracion)
+  if(t===1)return entregarKosmo47()
+  const enlace=v.interior||v.corte
+  if(enlace&&t>=.94){
+   K.fundido(1-curva47(t,.94,1))
+   recuperarKosmo47(v);imagenV1()
+   return true
+  }
+  const plano=tomaKosmo47(v,t)
+  if(t>.323)pintarKosmo47(v,t)
+  K.transito(plano,t,1-curva47(t,.323,.497))
+  if(enlace&&t>.87)K.fundido(curva47(t,.87,.94))
+  return true
+ }catch(e){
+  console.error('Kosmo · entrada',e)
+  if(active)return entregarKosmo47()
+  viajeKosmo47=null;K.terminado();K.mostrar();K.mensaje('No se pudo preparar la ciudad. Vuelve a intentarlo.')
+  return true
+ }
+}
+;
 const T=THREE,S=new T.Scene(),cam=new T.PerspectiveCamera(70,1,.025,60)
 let renderer
-try{renderer=new T.WebGLRenderer({canvas:world,antialias:!modoMovil28,alpha:true})}catch(e){document.getElementById('inicio28')?.remove();panel.innerHTML='<section style="padding:6vw"><h1>Alboraya Virtual</h1><p>Esta visita necesita WebGL. Activa la aceleración gráfica o abre el enlace en otro navegador.</p></section>';throw e}
+try{renderer=new T.WebGLRenderer({canvas:world,antialias:!modoMovil28,alpha:true})}catch(e){document.getElementById('inicio28')?.remove();if(window.Kosmo47)window.Kosmo47.error('Para entrar, activa la aceleración gráfica y recarga la página. Este navegador necesita WebGL.');else panel.innerHTML='<section style="padding:6vw"><h1>Alboraya Virtual</h1><p>Esta visita necesita WebGL. Activa la aceleración gráfica o abre el enlace en otro navegador.</p></section>';throw e}
 S.background=new T.Color(0xdedbd2)
 const {derecha:R,izquierda:L,fondo:F,alto:H}=planta,black=0x242126,white=0xfffaf4,oak=0xd4a571,steel=0xaaa79f,pi=Math.PI
 let blocks=[],mats={},cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,14,10),tube=new T.CylinderGeometry(1,1,1,12)
@@ -76683,6 +76992,7 @@ onresize=resize;playing=[world.onpointerdown,world.onpointermove,world.onpointer
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&active&&!modal.open&&!hud.hidden)drag=null})
 let last=0
 function loop(now){
+ if(viajeKosmo47&&pasoKosmo47(now)){last=now;requestAnimationFrame(loop);return}
  if(tacto131.vertical){last=now;requestAnimationFrame(loop);return}
 
 
