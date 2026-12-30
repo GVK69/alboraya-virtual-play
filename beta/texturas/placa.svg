@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+<rect width="640" height="640" fill="#163340"/><circle cx="320" cy="248" r="127" fill="#f3bf75"/>
+<path d="M0 335 Q160 260 320 335T640 335V640H0Z" fill="#408778"/>
+<path d="M0 397 Q160 322 320 397T640 397V640H0Z" fill="#215661"/>
+<text font-family="sans-serif" font-size="54" text-anchor="middle" fill="#fff5df" x="320" y="506">ALBORAIA</text>
+</svg>
