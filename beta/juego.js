@@ -3023,9 +3023,10 @@ function perfilMarch49(x){
  const rampa=(a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a)))
  const suaviza=(a,b)=>{const t=rampa(a,b);return t*t*(3-2*t)}
  const oreja=suaviza(-166,-156.74)*suaviza(-123,-132.35)
- const acceso=suaviza(-217,-232),l=iz+linea-.065*acceso
 
- const r=x< -118?11.69*oreja+(1-oreja)*(12.01-.03*suaviza(-180,-190)+1.665*acceso):dr-bateria
+ const acceso=suaviza(-203,-216),l=iz+linea*(1-acceso)
+
+ const r=x< -118?11.69*oreja+(1-oreja)*((12.01-.03*suaviza(-180,-190))*(1-acceso)+dr*acceso):dr-bateria
  return {iz,dr,l,r,media:(l+r)/2,par:iz+linea/2,impar:dr-bateria/2,
   recto:(3*l+r)/4,derecha:(l+3*r)/4}
 }
@@ -4497,7 +4498,7 @@ function señalesMarch18(e){
  }
 
 
- const u58=origenMarch32-4.24,v58=15.94
+ const u58=origenMarch32-4.62,v58=17.88
  e.R(0x736557,.031,u58,0,v58,u58,2.687,v58,10)
  e.B(0x777575,u58,2.393,v58,.613,.613,.053)
  e.add(geo8('paso18',()=>new T.PlaneGeometry(.582,.582)),placa,u58,2.393,v58-.032).rotation.y=pi
@@ -8816,7 +8817,7 @@ function urbanizar58(g,t,inox){
 
 
  for(const [x,z] of [...ajusteMarch62.sakata.bolardos,[-203.84,14.41],[-204.02,15.81],[-204.02,21.13],[-204.02,21.83],
-  [-212.03,15.89],[-212.58,14.578],[-213.68,13.827],[-215.26,13.62],[-216.98,14.142],[-218.69,14.867],[-220.38,15.511]])
+  [-211.93,18.16],[-212.28,16.98],[-213.14,16.27],[-214.66,16.116],[-216.52,16.116],[-218.39,16.116],[-220.26,16.116]])
   bola(x,z,x< -210?0xe9dfbd:negro)
  for(let x=-222.16;x> -232;x-=1.867)if(Math.abs(x+226.98)>1.94)bola(x,16.116,0xeee1bc)
  silla57(t,-202.13,16.316,.082);silla57(t,-202.11,18.477,2.98)
@@ -8877,7 +8878,7 @@ function extender21(){
  const [avenida,eje,radio]=red14.vias[0],lim=red14.limites.find(l=>l[3]===avenida)
  const boca=[ronda21-5,10]
  eje.unshift([origenMarch32,10],[corella21,10],[valor21,10])
- red14.vias.push(['Accés de Ronda Est', [boca,[ronda21,10],eje[0]],radio,'yes'],
+ red14.vias.push(['Accés de Ronda Est', [boca,[ronda21,10],eje[0]],radio,null],
   ['Passeig d’Aragó',[[origenMarch32,-9],[origenMarch32,10],[origenMarch32,35]],3.51,null])
  rect(red14.asfalto,origenMarch32-3.51,origenMarch32+3.51,-9,4.31)
  rect(red14.asfalto,origenMarch32-3.51,origenMarch32+3.51,15.71,35)
@@ -8914,28 +8915,26 @@ function plantaMarch53(){
  if(i<0||j<=i)throw Error('Falta el enlace de March con el tramo del 34')
 
 
- function boca(x,dx,u,v,z,h,r,s){
-  const arco=(cx,signo)=>{
+ function boca(x,dx,u,v,z,h,r,s,otro=z){
+  const arco=(cx,signo,cota)=>{
    const a=[]
    for(let i=0;i<=8;i++){
     const t=i*Math.PI/16
-    a.push([cx+signo*r*(1-Math.sin(t)),z+h*r*(1-Math.cos(t))])
+    a.push([cx+signo*r*(1-Math.sin(t)),cota+h*r*(1-Math.cos(t))])
    }
    return a
   }
-  return [...arco(x+dx*s,s),[x+dx*s,u],[x-dx*s,v],...arco(x-dx*s,-s).reverse()]
+  return [...arco(x+dx*s,s,z),[x+dx*s,u],[x-dx*s,v],...arco(x-dx*s,-s,otro).reverse()]
  }
  const contorno=[
   [-91,perfilMarch49(-91).iz],[-94,perfilMarch49(-94).iz],[-118,4.31],[-154,4.31],[-160.05,4.31],[-160.35,6.32],
   ...boca(corella21,3.85,-23,-23,6.32,-1,2.52,1),
   [-186.1,6.32],[-187.4,4.31],[-194.9,4.31],[-196.35,6.32],
-  ...boca(lim,3.51,-9,-9,6.32,-1,3.14,1),
 
 
-  [-216.02,6.32],[-216.65,6.25],[-221.91,4.413],[-222.6,4.31],
-  [ronda21-5,4.31],[ronda21-5,15.71],[-222.6,15.71],
-  [-221.94,15.605],[-216.18,13.323],[-215.15,13.12],
-  ...boca(lim,3.51,35,35,13.12,1,2.41,-1),
+  ...boca(lim,3.51,-9,-9,6.32,-1,3.14,1,4.31),
+  [-222.6,4.31],[ronda21-5,4.31],[ronda21-5,15.71],[-222.6,15.71],
+  ...boca(lim,3.51,35,35,15.71,1,2.41,-1,13.12),
   [-191,11.98],[-189.8,16.79],[oreja24.a,16.79],
   [oreja24.a,11.69],...boca(valor21,4,42,42,11.69,1,3.42,-1),
   [-132.48,11.69],[-132.35,16.99],[-118,16.99],
@@ -9539,10 +9538,12 @@ function trazo21(t){
  }
  for(let x=-222.8;x< -91;x+=4.4){
   if(pasos21.some(u=>Math.abs(x-u)<2.64)||Math.abs(x-corella21)<5||Math.abs(x-valor21)<5)continue
-  if(Math.abs(x-origenMarch32)>4.4)B(blanco,x,.007,perfilMarch49(x).media,1.85,.008,.086).rotation.y=-Math.atan2(perfilMarch49(x+.925).media-perfilMarch49(x-.925).media,1.85)
+  if(x>origenMarch32+4.4||x<origenMarch32-7.5)B(blanco,x,.007,perfilMarch49(x).media,1.85,.008,.086).rotation.y=-Math.atan2(perfilMarch49(x+.925).media-perfilMarch49(x-.925).media,1.85)
  }
  reservasMarch57(t)
- for(let x of [-216,-105.01,-64.35]){
+
+ B(blanco,-216,.011,12.86,.284,.012,5.46)
+ for(let x of [-105.01,-64.35]){
   B(blanco,x,.011,perfilMarch49(x).media,.298,.012,5.60)
  }
  for(const x of [-109.4,-72.6,116.6,195.55]){
@@ -11098,7 +11099,7 @@ function entornoSur29(ciudad,t,tree){
  frente29(ciudad,surM29,96,pared,21,2,0xdfc79f,['',''],2)
  frente29(ciudad,surM29,117,pared,22.4,4,0xb5704e,['','',''],2)
  const chaflan=marco29({origen:surO29.p(68.44,-fachada),fin:surM29.p(1.35,-pared)})
- frente29(ciudad,chaflan,0,0,chaflan.l,5,0xcbbb9f,[''],1)
+ frente29(ciudad,chaflan,0,0,chaflan.l,5,0xcbbb9f,['almma'],1)
  esquinaValencia29(ciudad,t)
  arboladoPalmaret29(ciudad)
  const arco=grupo29(ciudad,surO29,28.55,-fachada,'Salones Olympia · 01:44')
@@ -11337,7 +11338,7 @@ function esquinaArago29(ciudad,t){
    B(ocre,w,.095,h,Math.hypot(a-u,b-v)/n,.012,.17).rotation.y=-Math.atan2(v-b,u-a)
   }
  }
- const poste=group(ciudad,-215.67,0,15.46);poste.rotation.y=pi-.48
+ const poste=group(ciudad,-215.67,0,17.41);poste.rotation.y=pi-.48
  const p=banco8(poste)
  p.R(acero,.062,0,0,0,0,3.83,0)
  const carteles=[['Playas             ↑','#d7814c','#252423'],['← TAVERNES BLANQUES','#f2f1e9','#212222'],
@@ -11348,7 +11349,7 @@ function esquinaArago29(ciudad,t){
   texto8(poste,s,bg,fg,0,y,.131,2.07,.283)
  })
  p.done()
- mobiliario8.push([-215.67,15.46,.069,.069,3.89])
+ mobiliario8.push([-215.67,17.41,.069,.069,3.89])
  const m=group(ciudad,-216.83,0,2.83);m.rotation.y=.35
  const q=banco8(m)
  q.B(0x6a695d,0,1.15,0,1.158,2.21,.204,.039)
@@ -12472,6 +12473,8 @@ function isleta17(x,z,r=0){
  return x>d.inicio-r&&x<d.fin+r&&z>d.borde-r&&z<d.fondo+r
 }
 function rasante17(x,z){
+ const hSur=cota66(x,z)
+ if(hSur!==undefined)return hSur
  const cota54=alturaRampa54(x,z)
  if(cota54)return cota54
  if(enCasa132(x,z))return alturaCasa132(x-910,z-3290)
@@ -18118,6 +18121,8 @@ function solapeCaja54(c,d,p){
 }
 function acera8(u,v,r=.214,altura=0,borde=.174){
  if(altura>3.7&&u>4595&&alturaDarsenaXQC(u,v,r,altura))return false
+ const pasoSur=libre66(u,v,r,'pie')
+ if(pasoSur!==null)return pasoSur
  if(u<0&&v<29){
   const paso=pasoRampa54(u,v,r,altura)
   if(paso!==null)return paso
@@ -20988,6 +20993,11 @@ function vistaContinua49(vista,retro=false){
    }
   })
   renderer.localClippingEnabled=true
+
+
+
+  const sombraSur=!barrio&&sector66(x,-z)&&(sombra||renderer.shadowMap.needsUpdate)
+  if(sombraSur){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false}
   renderer.render(S,vista)
   renderer.autoClear=false;renderer.shadowMap.autoUpdate=false
   renderer.localClippingEnabled=false
@@ -20996,6 +21006,7 @@ function vistaContinua49(vista,retro=false){
   complemento.children.length=0
   for(const n of S.children)if(n.isLight)complemento.children.push(n)
   atlas.visible=true;complemento.children.push(atlas)
+  if(sombraSur)renderer.shadowMap.needsUpdate=true
   renderer.render(complemento,vista)
   programasXQC.recorte56=3
  }finally{
@@ -25919,6 +25930,8 @@ function dentroCostaV2(u,v,r=0){
 }
 function sueloCostaV2(u,v,r=0,altura=0){
  if(zonaRetenXQC(u,v,r))return true
+ const sur=libre66(u,v,r,'pie')
+ if(sur!==null)return sur
  if(enCasa132(u,v))return libreCasa3(u,v,r)
  const zona=sector32(u,v)
  if(zona)return admite32(zona,r,"pie",altura)
@@ -25942,6 +25955,8 @@ function sueloCostaV2(u,v,r=0,altura=0){
 }
 function viaCostaV2(u,v,r=0){
  if(zonaRetenXQC(u,v,r))return true
+ const sur=libre66(u,v,r,'coche')
+ if(sur!==null)return sur
  if(enAuditori131(u,v))return false
  if(peatonalPlaza23(u,v,r)||aparcaPlaza23(u,v))return false
  const zona=sector32(u,v)
@@ -28466,7 +28481,7 @@ function* territorio3(p){
     if(!soloPie)indexar3(z.calles,Math.min(u,X)-w,Math.min(v,Z)-w,Math.max(u,X)+w,Math.max(v,Z)+w,[u,v,dx,dz,1/l**2,w])
 
 
-    if([529,754,662,701,663].includes(indices52.get(a)))continue
+    if([529,754,662,701,663].includes(indices52.get(a))||reemplazo66(capas,a,i))continue
     const corte=(cercaArago24(u,v)||cercaArago24(X,Z))&&recorteAtlas31(tipo,u,v,X,Z)
     if(corte?.omitir)continue
     const barrio=w>=3&&(Math.min(u,X)<2500&&Math.max(u,X)>1660&&Math.min(v,Z)<2120&&Math.max(v,Z)>1570||entornoCoretXQC(u,v,24)||entornoCoretXQC(X,Z,24)||enPalmaretXQC(u,v)||enPalmaretXQC(X,Z))
@@ -28527,7 +28542,7 @@ function* territorio3(p){
      (a[0]===8198&&a[1]===12945&&a.length===10)||
      (a[0]===8199&&a[1]===12939&&a.length===16)))continue
   const pts=frentesCorella58(i,esquinaVerge54(i,parcelaHortaXQC(i,paresV2(frente?.puntos||a)))),[u,v]=pts[0]
-  if(omiteOrxata23(pts)||omiteArago24(pts)||omite32(pts)){
+  if(omiteOrxata23(pts)||omiteArago24(pts)||omite32(pts)||parcela66(pts)){
    if(!nueva&&plantas&&Object.hasOwn(alturasOrxata27,i))z.alturas8++
    continue
   }
@@ -45840,7 +45855,7 @@ function* paseos8(p,vias){
    const dx=(X-u)/l,dz=(Z-v)/l
    for(let j=6;j<l-3;j+=13.7)for(const s of [-1,1]){
     const x=u+j*dx+s*dz*6.13,z=v+j*dz-s*dx*6.13
-    if(pasoOrxata23(x,z,0,false)!==null||nombreArago24(x,z))continue
+    if(pasoOrxata23(x,z,0,false)!==null||nombreArago24(x,z)||cerca66(x,z)&&proyeccion66(...metros66(x,z)))continue
     const id=Math.floor(x/9)+Math.floor(z/9)*1024
     if(reserva48(x,z)||ocupado.has(id)||calzada3(x,z,-1.24)||bloque3(x,z,1.65)||mar3(x,z)||recintoMotor3(x,z)||
        costaV2.tramos.some(q=>lineaV2(x,z,q)<(q[5]+2)**2)||
@@ -46863,9 +46878,9 @@ function bordeParque24(s){
  return Math.min(6.95,1.99+(s-207)*1.24)
 }
 
-const orillaMar24=[[-21,-5.78,455.8,453.88],[-3.08,5.75,453.88,452.19],[5.75,7.23,452.19,450.94],[12.97,15.82,450.94,449.85],[15.82,20.56,449.85,446.42]]
+const orillaMar24=[[-21,-5.78,455.8,453.88],[-3.08,5.75,453.88,452.19],[5.75,7.23,452.19,450.94]]
 function enAceraMar24(s,d,r=0){
- return s<=464&&d>=7.23&&d<=12.97&&s+r>=450.94||s<=464&&orillaMar24.some(([a,b,x,z])=>d>=a&&d<=b&&s+r>=x+(z-x)*(d-a)/(b-a))
+ return s<=464&&d>=7.23&&d<=12.85&&s+r>=450.94||s<=464&&orillaMar24.some(([a,b,x,z])=>d>=a&&d<=b&&s+r>=x+(z-x)*(d-a)/(b-a))
 }
 
 
@@ -46913,11 +46928,15 @@ function pasoArago24(u,v,r=0,auto=false){
   if((s<0&&dentro31(basset62,s,d))||corredor62.caminos.some(p=>enSuperficie62(p,s,d)))return !auto||calzada3(u,v,r)
   if(corredor62.suelo.campos.some(([,p])=>enSuperficie62(p,s,d)))return !auto
  }
- if(s< -12||s>494||d< -32||d>165)return null
+ if(s< -12||s>507||d< -32||d>165)return null
  if(dentroArago24(s,d,r)||recintoPont25(s,d,r))return false
  if(s>2.95&&s<13&&d>=7&&d<=12&&!auto)return true
  if(s>445&&nivelCasa61(s,d)!==undefined)return !auto
+ const mar=zonaEnlace65(s,d)
+ if(mar!==undefined)return !auto||mar===.032
+ if(s>494)return null
  if(s>445&&enAceraMar24(s,d,r))return !auto
+ if(s>=441.64&&s<=450.94&&d>=7.23&&d<=12.85)return !auto||s>=limitePaso65(d)+r&&s<=450.94-r
  if(!auto&&s>383&&s<478&&d>=7&&cota61(s,d)!==undefined)return true
  if((d>7||s<7&&d>5)&&d<62&&(s<76||s>396||d>30&&s>247)){
   for(const [x,z,radio] of islas24.slice(1)){
@@ -47473,7 +47492,7 @@ function callesArago24(g,t){
   arr.push([[a,d],[a,e],[b,h]],[[b,h],[a,e],[b,k]])
  }
 
- const cortes=[...new Set([13,38,442.07,443.59,446.17,447,164,168,207,211,...arago24.pasos.flatMap(x=>[x-1.56,x+1.56]),
+ const cortes=[...new Set([13,38,442.07,443.04,443.16,446.17,447,164,168,207,211,...arago24.pasos.flatMap(x=>[x-1.56,x+1.56]),
   ...arago24.cruces.slice(1,-1).flatMap(([x,m])=>[x+3.68*m-3.04,x+3.68*m+3.04])])].sort((a,b)=>a-b)
  cuadro(firme,13,450,-3.68,6.95)
  cuadro(cesped,38,402,9.95,30.19)
@@ -47486,7 +47505,7 @@ function callesArago24(g,t){
   for(const k of [-1,1]){
    if(a>=442.07&&k>0)continue
    if(a<38&&k>0)continue // La senda hasta el Pont ya cubre este lado.
-   if(a>=446.17&&k<0)continue // rampa hacia Camí de la Mar
+   if(a>=443.16&&k<0)continue // rampa hacia Camí de la Mar
    const boca=k<0&&bocas24.find(p=>Math.abs(s-p.centro)<3.04)
    const z=k>0?bordeParque24(a):-3.68,v=k>0?bordeParque24(b):-3.68
    const altura=arago24.pasos.some(x=>Math.abs(x-s)<1.56)
@@ -47556,16 +47575,18 @@ function callesArago24(g,t){
   }
  }
 
- firme.push([[447.1,8.5],[445.2,21.1],[452,8.5]],[[452,8.5],[445.2,21.1],[447.2,21.1]])
+
  cuadro(firme,450,456,-21,11.26)
- cuadro(firme,441.64,451.23,6.95,13.07)
- cuadro(firme,446.98,450,-21,-3.68)
+ cuadro(firme,441.64,451.23,6.95,12.85)
+ cuadro(firme,445.56,450,-5.78,-3.68)
+ malla31(g,'Encuentro en espiga',[[445.58,-3.68],[447.68,-5.78],[453.88,-5.78],[453.88,-3.68]],pavimento30('espiga'),.041)
  const calle=[],calzadaRonda=[],servicio=[]
 
  const norte=corredor62.norte
  cuadro(calzadaRonda,38,405,norte.ciudad,norte.campo)
  cuadro(carril,38,384,norte.interior,norte.exterior)
  for(const [w,...pts] of ramales24){
+  if(pts.at(-1)[0]===448.4&&pts.at(-1)[1]===8.9)continue
   for(let i=1;i<pts.length;i++){
    const [s,d]=pts[i-1],[u,v]=pts[i],l=Math.hypot(u-s,v-d)
    const z=(v-d)*w/l,x=(u-s)*w/l
@@ -47595,7 +47616,7 @@ function callesArago24(g,t){
   for(let j=-2;j<=2;j++)B(bl,...punto(.691*j,0),.44,.012,.241).rotation.y=a
   for(const k of [-1,1])Q(bl,punto(0,-2.81),punto(k*.82,-.77),punto(k*.632,-.77),punto(0,-2.32))
   B(bl,...punto(0,-.81),1.58,.013,.147).rotation.y=a
-  const [u,,v]=punto(-2.51,-.14)
+  const [u,,v]=punto(s===439.09?-3.13:-2.51,-.14)
   const placa=group(g,u,0,v),b=banco8(placa)
   placa.rotation.y=a+pi
   R(0x797875,.041,u,.05,v,u,2.77,v)
@@ -47606,15 +47627,15 @@ function callesArago24(g,t){
  }
  pasosNorte60(g,t)
 
- for(let i=0;i<8;i++)B(bl,447.4+i*.864,.044,-4.43,.413,.013,2.7)
- for(const [x,signo] of [[447,-1],[453.88,1]]){
+ for(let i=0;i<7;i++)B(bl,448.08+i*.89,.052,-4.43,.441,.012,2.7)
+ {
+  const x=453.88,signo=1
   Q(gris,[x,.036,-5.78],[x,.036,-3.08],[x+signo*.83,.097,-3.08],[x+signo*.83,.097,-5.78])
   for(let j=0;j<13;j++)B(0xd0b493,x+signo*.98,.101,-5.64+j*.203,.374,.013,.18)
  }
  B(bl,445.8,.044,.06,.36,.016,3.2)
  const stop=texto8(g,'STOP','#84817b','#faf5eb',443.9,.053,.01,2.17,.97)
  stop.rotation.set(-pi/2,-pi/2,0,'YXZ')
- for(let j=0;j<4;j++)B(0xe6b659,445-.9*j,.109,-3.03,1.31,.016,.074).rotation.y=.67
 
  const [, ,giro]=altoMoli61()
  const moli=d=>centroRamal53(entradaMoli61,d)
@@ -47892,11 +47913,13 @@ function* prepararParqueViaXQC(g,t){
   for(let x=a+.44;x<b;x+=.79)t.add(geo8('seto24',()=>new T.DodecahedronGeometry(1,0)),r()<.5?0x587037:0x66743a,x,.786,d,.65,.26+r()*.14,.556)
   obstaculo24((a+b)/2,d,b-a,.91)
  }
- for(const [a,b] of [[39,143],[151,199],[216,233],[239,290],[299,375],[383,398.88]]){
+
+ for(const [a,b] of [[39,143],[151,199],[216,233],[239,375],[383,398.88]]){
   const s=(a+b)/2
   B(0xb7ac94,s,.176,29.88,b-a,.33,.32)
   for(let y of [.39,.71,1.06])B(verde,s,y,29.88,b-a,.032,.04)
-  for(let i=a;i<=b;i+=2.34)B(verde,i,.725,29.88,.056,1.04,.056)
+  const paños=Math.ceil((b-a)/2.34)
+  for(let i=0;i<=paños;i++)B(verde,a+(b-a)*i/paños,.725,29.88,.056,1.04,.056)
   obstaculo24(s,29.88,b-a,.316)
  }
  pontDelMoro25(g,t)
@@ -47954,8 +47977,8 @@ function* prepararParqueViaXQC(g,t){
    b.done()
   }else senalOrxata23(g,t,x,a,k?'prohibida':'paso',k?pi/2:-pi/2,obstaculo24)
  }
- for(const [x,d,a] of [[445.93,-3.79,-pi/2],altoMoli61()]){
-  R(0x73706a,.043,x,.091,d,x,2.53,d)
+ for(const [x,d,a] of [[445.65,-3.79,-pi/2],altoMoli61()]){
+  R(x>400?0xb73d35:0x73706a,.043,x,.091,d,x,2.53,d)
   R(0xf4f3e8,.397,x,2.498,d,x+Math.sin(a)*.045,2.498,d+Math.cos(a)*.045,8)
   R(0xba2d24,.362,x+Math.sin(a)*.046,2.498,d+Math.cos(a)*.046,x+Math.sin(a)*.069,2.498,d+Math.cos(a)*.069,8)
   texto8(g,'STOP','#ba2d24','#fff9ed',x+Math.sin(a)*.076,2.5,d+Math.cos(a)*.076,.58,.253,a)
@@ -50228,13 +50251,18 @@ function calzadaMarch60(g,road){
 
  pavimentoJuntaXQC(g,red14.asfalto,road)
 }
+
+const sentidosMarch65=[{z:6.79,signo:-1},{z:13.07,signo:1}]
 function marcasAcceso60(t){
 
  const col=0xe6e1d5,x=origenMarch32-22.29
- for(const z of [6.79,13.07]){
-  const y=llegada60(origenMarch32-x)+.007
-  t.B(col,x,y,z,2.38,.006,.173).rotation.z=-.008
-  for(const k of [-1,1])t.B(col,x+.674,y-.004,z+k*.275,1.14,.008,.173).rotation.set(0,k*.573,-.008)
+ for(const {z,signo} of sentidosMarch65){
+
+  const p=(u,v)=>[x+signo*u,llegada60(origenMarch32-x-signo*u)+.009,z+v]
+  const trazo=(...puntos)=>t.Q(col,...(signo<0?puntos.reverse():puntos))
+  trazo(p(-1.41,-.112),p(-1.41,.112),p(.49,.112),p(.49,-.112))
+  trazo(p(.12,-.57),p(.48,0),p(1.43,0))
+  trazo(p(.48,0),p(.12,.57),p(1.43,0))
  }
 
  const [s,d]=ronda60.fin
@@ -50285,7 +50313,10 @@ function radios60(lado){
 const contornoRonda60=[...radios60(-1).reverse(),...radios60(1)]
 function ruedaSur60(s,d,r=0){
  const {ciudad,campo}=seccionRonda60(s)
- if(d>=ciudad+r&&d<=campo-r)return true
+
+
+ const boca=s>=contornoRonda60[0][0]+r&&s<=contornoRonda60.at(-1)[0]-r
+ if(d>=ciudad+(boca?0:r)&&d<=campo-r)return true
  if(d>campo-r&&vadoHuerta60(s,d))return true
  if(Math.abs(s-ronda60.boca)<5.69-r&&d>=23&&d<campo-r)return true
  return Math.abs(s-ronda60.boca)<10&&dentro31(contornoRonda60,s,d)
@@ -50756,26 +50787,95 @@ function pabellon61(t){
 
 
 
+
+
+const rumboMar65=Math.atan2(26.02,151.56),cosMar65=Math.cos(rumboMar65),senMar65=Math.sin(rumboMar65)
+function huertaMar65(m,d){
+ return [469.09+cosMar65*m+senMar65*d,32.70-senMar65*m+cosMar65*d]
+}
+function estacion65(x,z){return (x-469.09)*cosMar65-(z-32.70)*senMar65}
+function lateral65(x,z){return (x-469.09)*senMar65+(z-32.70)*cosMar65}
+const inicioRojo65=25.28,finRojo65=29.82
 const pista61={
  parada:contorno31([384,40.505],[386,40.505,388.65,42.01],[391.25,43.53,393.26,43.53],[397.48,43.53],
   [400.7,43.53,400.7,40.35,12],[400.7,39.04]),
  parque:contorno31([400.7,30.82],[400.7,27.32,404.37,27.32,12],[409.37,27.32,415.32,24.51,13],
-  [421.48,21.59,425.74,17.42,14],[431.33,11.67,439.03,11.67,16],[442.38,11.67],[443.59,11.67]),
- casa:contorno31([450.94,11.67],[453.48,11.67,455.76,14.61,12],[459.17,19.05,462.45,20.36,16],[476.25,25.26])
+  [421.48,21.59,425.74,17.42,14],[431.33,11.67,439.03,11.67,16],[440.82,11.67],[442.81,11.67]),
+ casa:contorno31([450.94,11.67],[452.15,11.67],[454.01,11.67,455.76,14.61,12],[459.17,19.05,462.45,20.36,16],[469.5,23.9,...huertaMar65(10,-7.35),13],
+  huertaMar65(inicioRojo65,-7.35),huertaMar65(finRojo65,-7.35),huertaMar65(37,-7.35))
 }
+
+
+
+function plantaMar65(){
+ const [x,z,r]=islas24[1],R=r+3.53
+ const arco=(a,k=R)=>[x+k*Math.cos(a),z+k*Math.sin(a)]
+ const anillo=(a,b,n,k)=>Array.from({length:n+1},(_,i)=>arco(a+(b-a)*i/n,k))
+ const bici=desplazar31(pista61.parque,-2.61)
+ const jardin=[
+  ...bici.slice(0,18),
+  ...contorno31(bici[17],[415.46,27.94,419.18,27.16,12],
+   [422.05,26.56,...arco(-2.44),9]).slice(1),
+  ...anillo(-2.44,-1.72,17).slice(1),
+  ...contorno31(arco(-1.72),[435.27,19.81,437.68,17.92,12],
+   [439.84,16.22,442.03,12.85,13]).slice(1)
+ ]
+ const giro=contorno31([450.94,12.85],[450.45,16.79,448.41,20.33,16],
+  [446.27,24.04,...arco(-.55),15],[449.29,30.06,452.91,30.39,14])
+ const casa=[...giro,...contorno31(giro.at(-1),[459.16,30.91,...huertaMar65(0,-4.24),16],
+  huertaMar65(inicioRojo65,-4.24),huertaMar65(finRojo65,-4.24),huertaMar65(37,-4.24)).slice(1)]
+ const junta=[447.84,32.08]
+ const este=[...casa.slice(giro.length-1),huertaMar65(37,4.24),huertaMar65(0,4.24),
+  [450,41.02],[445.2,38.52],junta]
+
+ const lado=(p,k)=>desplazar31(p,-1.18).slice(k)
+ const parque=[...jardin.slice(17),...invertir31(lado(pista61.parque,17).slice(0,-1))]
+ const cultura=[...casa,...invertir31(lado(pista61.casa,1))]
+ const firme=[...jardin.slice(22),...giro,junta,...anillo(-.29,-2.56,36,r),[415.5,30.88]]
+
+
+ const refugio=contorno31([441.64,22.29],[441.5,22.05,443.01,20.5],
+  [443.49,20.01,443.39,20.76],[443.08,22.16],[442.81,22.96,441.64,22.29])
+ return {jardin,casa,parque,cultura,firme,este,refugio}
+}
+const enlaceMar65=plantaMar65()
+function zonaEnlace65(s,d){
+ if(s<411||s>507||d<12.85||d>41.02)return
+ const {firme,este,parque,cultura,refugio}=enlaceMar65
+ if(dentro31(refugio,s,d))return .146
+ if(dentro31(firme,s,d)||dentro31(este,s,d))return .032
+ if(s>470){
+  const m=estacion65(s,d),k=lateral65(s,d)
+  if(m>=inicioRojo65&&m<=finRojo65&&k>=-10.48&&k< -4.24)
+   return .032+.067*limit8((-4.24-k)/1.89,0,1)
+  if(m>1&&m<=37.0001&&k>=-10.481&&k< -4.239)return .099
+ }
+ if(dentro31(parque,s,d)||dentro31(cultura,s,d))return .099
+}
+
+
+
+
+function limitePaso65(d){return 443.04-1.01*limit8((d-10.49)/2.36,0,1)}
 function cota61(s,d){
+ const y=zonaEnlace65(s,d)
+ if(y!==undefined){
+
+  const m=estacion65(s,d)
+  return y-(y-.015)*limit8((m-finRojo65)/(37-finRojo65),0,1)
+ }
  if(s>383.98&&s<409&&d>=39.03&&d<46.7)return .035+.023*limit8(Math.min((d-39.03)/.73,Math.abs(s-384)/.6+.82),0,1)
  if(s>397.65&&s<405&&d>=28.3&&d<=30.82)return cotaParque60(s,d)
- if(s>443.59&&s<450.94&&d>7.23&&d<12.97)return .032
- if(s>441.94&&s<=443.59&&d>=7.23&&d<12.97)return .032+.067*limit8((443.59-s)/1.21,0,1)
+ if(s>440&&s<450.94&&d>=7.23&&d<=12.85)return .032+.067*limit8((limitePaso65(d)-s)/1.21,0,1)
  if(s>=450.94&&s<452.61&&d>=7.23&&d<12.97)return .032+.067*limit8((s-450.94)/1.21,0,1)
  if(s>450.94&&s<478&&d>=10.3&&d<28.3)return .099
- if(s>400&&s<=443.59&&d>7&&d<30.82&&!enRamal24(s,d,0)&&Math.hypot(s-434.7,d-35.2)>15.08)return .099
+ if(s>400&&s<=443.04&&d>7&&d<30.82&&!enRamal24(s,d,0)&&Math.hypot(s-434.7,d-35.2)>15.08)return .099
 }
 function franja61(g,t,id,p,r,h){
  const bordes=[desplazar31(p,r),desplazar31(p,-r)]
 
  const material=piel31('bici61','#b46260',0,2.1),a=bordes[0],b=bordes[1]
+ if(p===pista61.parque)for(const l of bordes)l.at(-1)[0]=limitePaso65(l.at(-1)[1])
  const tris=[]
  for(let i=1;i<p.length;i++){
   tris.push([a[i-1],b[i-1],a[i]],[a[i],b[i-1],b[i]])
@@ -50863,51 +50963,155 @@ function parada61(g,t){
 
  for(let i=0;i<5;i++)B(0x44483f,393.138+i*.074,.058,39.428,.042,.016,.291)
 }
+
+
+function bordesMar65(g,t){
+ const {jardin,casa,parque,cultura,firme}=enlaceMar65
+ const cesped=cespedPaseo13(),r=ruido17(6503)
+ malla31(g,'Ramal de Mar · dos sentidos',firme,asfaltoArago24(),.032)
+ malla31(g,'Jardín del parque',parque,cesped,.098)
+
+ {
+  const recorte=desplazar31(pista61.casa,-1.18)
+  const antes=[...casa.slice(0,-2),...invertir31(recorte.slice(1,-2))]
+  const despues=[...casa.slice(-2),...invertir31(recorte.slice(-2))]
+  for(const tramo of [antes,despues])malla31(g,'Jardín de la Casa',tramo,cesped,
+   (x,z)=>.098-.077*limit8((estacion65(x,z)-finRojo65)/(37-finRojo65),0,1))
+ }
+ for(const [p,desde,hasta] of [[jardin,9,jardin.length-6],[casa.slice(0,-2),4],[casa.slice(-2),0]]){
+  const perfil=p===jardin?p.slice(8):p
+  perfil31(t,perfil,.146,.164)
+  const rigola=desplazar31(perfil,-.164)
+  recorrer31(rigola,(a,b)=>segmento31(t,a,b,.032,.17,.01,0x948f82,-.012))
+  const cara=desplazar31(perfil,-.331)
+  recorrer31(cara,(a,b)=>segmento31(t,a,b,.042,.093,.007,0xe8e5d7,-.018))
+  const eje=desplazar31(p,.563).slice(desde,hasta)
+  seto61(t,eje,.705,.64)
+
+  for(const [d,altura] of [[.224,.387],[.525,.682]]){
+   const lado=desplazar31(p,d).slice(desde,hasta)
+   recorrer31(lado,(a,b)=>{
+    const n=Math.ceil(longitud31(a,b)/.16)
+    for(let i=0;i<n;i++){
+     const [x,z]=media31(a,b,(i+.45)/n)
+     const hoja=geo8('hojaMar65',()=>new T.IcosahedronGeometry(1,0))
+     t.add(hoja,r()<.33?0x526d30:r()<.48?0x435f2a:0x355425,
+      x,altura+.106*(r()-.5),z,.129+r()*.053,d<.3?.218+r()*.12:.094,.128+r()*.053)
+    }
+   })
+  }
+ }
+ for(const [x,z,n] of [[451.85,20.8,24],[453.5,26.8,19],[460.7,26.65,13],[430.1,18.79,11]]){
+  for(let i=0;i<n;i++){
+   const a=i*2.39,l=Math.sqrt(r())*1.76,u=x+l*Math.cos(a),v=z+l*Math.sin(a)
+   if(!dentro31(x>440?cultura:parque,u,v))continue
+   t.O(r()<.52?0x728442:0x546e33,u,.192,v,.26+r()*.22,.155+r()*.166,.328)
+   if(i%4===0)t.O(0xcead68,u,.391,v,.046,.057,.043)
+  }
+ }
+
+ senal25(g,t,451.03,14.33,'paso',obstaculo24,-.26,2.211)
+ senal25(g,t,451.03,14.33,'izquierda',()=>{},-.26,2.93)
+ const placa=group(g,449.63,20.13),u=banco8(placa)
+ placa.rotation.y=-.43
+ u.R(0x85817c,.045,0,.097,0,0,2.496,0)
+ u.R(0x9a9993,.425,0,2.534,0,0,2.534,.071,36)
+ u.R(0xb04836,.415,0,2.534,.074,0,2.534,.09,36)
+ u.R(0xece9de,.32,0,2.534,.092,0,2.534,.101,36)
+ u.B(0x353a39,-.172,2.516,.114,.104,.114,.012)
+ u.B(0x353a39,.044,2.551,.114,.336,.182,.012)
+ for(const dx of [-.138,.118])u.R(0x333638,.041,dx,2.451,.119,dx,2.451,.13,12)
+ texto8(placa,'7,5 t','#353a39','#eeeade',.044,2.551,.13,.297,.143)
+ u.done()
+ obstaculo24(449.63,20.13,.098,.098)
+}
+function refugioMar65(g,t,acera){
+ const blanco=0xe5e2d5,isla=enlaceMar65.refugio
+
+ const punta=[445.85,13.43],a=[440.67,22.81],b=[443.29,24.19]
+ for(const q of [a,b])linea60(t,punta,q,blanco,.043,.134)
+ for(const q of [.36,.508,.91]){
+  const i=media31(punta,a,q),j=media31(punta,b,q)
+  linea60(t,i,j,blanco,.044,.216)
+ }
+ malla31(g,'Refugio de Mar',isla.slice(0,-1),acera,.146)
+ perfil31(t,isla,.157,.142)
+ const p=group(g,442.55,0,21.76),u=banco8(p)
+ p.rotation.y=2.58
+ u.R(0x717875,.043,0,.154,0,0,1.58,0)
+ for(const [c,r,h] of [[0x898e8c,.342,.041],[0xf0f0e2,.337,.064],[0x265e99,.31,.079]])
+  u.R(c,r,0,1.58,h-.022,0,1.58,h,32)
+ u.B(0xf6f5eb,0,1.58,.089,.073,.403,.012).rotation.z=.785
+ u.Q(0xf6f5eb,[.151,1.429,.097],[.125,1.682,.097],[-.103,1.451,.097])
+ u.done()
+ obstaculo24(442.55,21.76,.676,.187,2.58)
+}
+function pasoRojo65(g,t){
+ const a=inicioRojo65,b=finRojo65,p=huertaMar65
+ malla31(g,'Ronda al este del anillo',enlaceMar65.este,asfaltoArago24(),.032)
+
+
+ const fin=Math.hypot(151.56,26.02)
+ malla31(g,'Continuación de Ronda Est',[p(37,-4.24),p(fin,-4.24),p(fin,4.24),p(37,4.24)],asfaltoArago24(),.032)
+ for(const [u,v] of [[.28,a-.32],[b+.35,fin]])linea60(t,p(u,0),p(v,0),0xe2dfd5,.041,.134)
+ const cola=[p(37,-7.35),p(67,-6.12),p(fin,-5.51)]
+ franja61(g,t,'Enlace con la senda del atlas',cola,1.18,()=>.021)
+ const rojo=piel31('pasoRojo65','#b45c5e',0,2.1),blanco=0xe6e1d7
+ for(const [u,v,h] of [[-6.17,-4.24,(x,z)=>.037+.067*limit8((-4.24-lateral65(x,z))/1.89,0,1)],[-4.24,4.24,.037]]){
+  malla31(g,'Cruce ciclista posterior',[p(a,u),p(b,u),p(b,v),p(a,v)],rojo,h)
+ }
+ for(let i=0;i<10;i++){
+  const d=-3.78+i*.841
+  linea60(t,p(a+.147,d),p(a+2.92,d),blanco,.048,.419)
+  linea60(t,p(b-.49,d),p(b-.09,d),blanco,.048,.328)
+ }
+
+ malla31(g,'Conexión al vial lateral',[p(a,4.24),p(b,4.24),p(b+.39,9.12),p(a+.39,9.12)],rojo,.036)
+ for(let i=0;i<8;i++){
+  const d=9.51+i*.823
+  linea60(t,p(a+.48,d),p(b+.26,d),blanco,.044,.415)
+ }
+ for(const [m,d,k] of [[a-1.42,4.85,-1],[b+1.42,-4.86,1]])
+  senal25(g,t,...p(m,d),'paso',obstaculo24,k*pi/2+rumboMar65)
+}
 function paseoMar61(g,t){
+ pasoRojo65(g,t)
  const {B,R}=t,acera=piel31('losa61','#d2c8b9',8,2.63),p=pista61.parque
- const borde=desplazar31(p,-2.61),interior=desplazar31(p,3.19)
+ const borde=desplazar31(p,-1.18),interior=desplazar31(p,3.19)
+ interior.at(-1)[0]=limitePaso65(7.23)
+ borde.at(-1)[0]=442.03
+ borde.splice(0,18,...enlaceMar65.jardin.slice(0,18),borde[17])
 
  const suelo=(x,z)=>cota61(x,z)??.099
  malla31(g,'Curva peatonal del parque',[...interior,...invertir31(borde)],acera,(s,d)=>suelo(s,d)-.003,[],true)
  franja61(g,t,'parque',p,1.18,(s,d)=>suelo(s,d)+.006)
- perfil31(t,borde.slice(8,-1),.138)
- seto61(t,desplazar31(p,-1.92).slice(10,-2),.674,.626)
+ bordesMar65(g,t)
  stop61(g,400.7,29.064,pi)
  R(0x969493,.106,403.298,.062,29.65,403.298,8.29,29.65)
  obstaculo24(403.298,29.65,.23,.23)
  const tramo=pista61.casa
- malla31(g,'Senda de la Casa',[...desplazar31(tramo,3.13),...invertir31(desplazar31(tramo,-2.46))],acera,(s,d)=>suelo(s,d)-.002,[],true)
+ malla31(g,'Senda de la Casa',[...desplazar31(tramo,3.13),...invertir31(desplazar31(tramo,-1.18))],acera,(s,d)=>suelo(s,d)-.002,[],true)
  franja61(g,t,'Casa de Cultura',tramo,1.18,(s,d)=>suelo(s,d)+.006)
- seto61(t,desplazar31(tramo,-1.94),.72,.839)
- perfil31(t,desplazar31(tramo,-2.44),.141)
 
  const blanco=0xe3e0d4
- for(const [x,k] of [[443.59,-1],[450.94,1]]){
+ for(const [x,k] of [[limitePaso65(7.23),-1],[450.94,1]]){
   malla31(g,'Rebaje del Mar',[[x,7.23],[x,10.48],[x+1.6*k,10.48],[x+1.6*k,7.23]],acera,(s,d)=>suelo(s,d)-.001)
   for(let i=0;i<11;i++)B(0xcbb99c,x+1.42*k,.104,7.496+i*.268,.32,.014,.242)
-  stop61(g,x+k*1.891,11.67,-k*pi/2)
-  B(blanco,x+k*1.32,.109,11.67,.128,.01,2.17)
-  perfil31(t,[[x,7.25],[x,12.88]],.044,.1)
+  const final=k<0?442.03:x
+  stop61(g,final+k*1.891,11.67,-k*pi/2)
+  B(blanco,final+k*1.32,.109,11.67,.128,.01,2.17)
+  perfil31(t,[[x,7.25],[x,10.49],[final,12.85]],.044,.1)
  }
  for(let i=0;i<8;i++)B(blanco,444.05+i*.911,.044,8.83,.47,.012,2.862)
  for(let i=0;i<7;i++)for(let d of [10.55,12.76])B(blanco,444.17+i*1.028,.044,d,.499,.013,.368)
-
-
- const isla=contorno31([441.64,22.72],[441.5,22.45,443.14,20.62],[443.68,20.04,443.76,20.68],[443.36,22.98],[443.17,23.33,441.64,22.72])
- malla31(g,'Refugio de Mar',isla.slice(0,-1),acera,.152)
- perfil31(t,isla,.173,.185)
- R(0x717875,.043,443.02,.154,21.49,443.02,1.527,21.49)
- R(0xf0f0e2,.378,443.03,1.48,21.49,443.01,1.48,21.44,24)
- R(0x265e99,.348,443.01,1.48,21.44,442.99,1.48,21.38,24)
- for(const [s,h,l,a] of [[442.98,1.48,.46,-.72],[443.113,1.419,.202,0],[443.042,1.341,.209,pi/2]])
-  B(0xf6efea,s,h,21.336,.071,l,.039).rotation.z=a
- obstaculo24(443.02,21.49,.673,.783)
+ B(blanco,443.11,.044,12.76,.499,.013,.368)
+ refugioMar65(g,t,acera)
 
  for(const r of [8.14,8.36]){
   const puntos=Array.from({length:89},(_,j)=>[434.7+r*Math.cos(j*pi/44),35.2+r*Math.sin(j*pi/44)])
   perfil31(t,puntos,r<8.2?.18:.091,.183)
  }
- for(const [a,b] of [[-2.65,-1.69],[-.85,2.59]]){
+ for(const [a,b] of [[-.39,2.59]]){
   const n=Math.ceil((b-a)*23)
   const p=j=>[434.7+15.13*Math.cos(a+(b-a)*j/n),35.2+15.13*Math.sin(a+(b-a)*j/n)]
   for(let j=0;j<n;j++){
@@ -50917,7 +51121,6 @@ function paseoMar61(g,t){
   }
  }
  registro31(t,448.66,4.15,.048,.314)
- for(let i=-4;i<=4;i++)B(0x423e38,446.81,.048,-3.82+i*.061,.334,.031,.027)
 }
 
 
@@ -50982,6 +51185,14 @@ function cultura24(p){
   for(let l=0;l<=5;l++)B(perfil,13.132,y,-25.9+l*1.25,.134,h,.072)
   for(const k of [-1,1])B(claro,13.11,y+k*h/2,-22.77,.271,.104,6.49)
  }
+
+ for(const [i,y] of [5.964,9.217,12.531].entries()){
+  const h=i===2?.585:1.13
+  for(const k of [-1,1])B(0xe4ddca,13.153,y+k*(h/2+.24),-22.77,.27,.078,6.52)
+  for(let j=0;j<5;j++)B(j%2?0x68818a:0x577480,13.144,y,-25.274+j*1.25,.04,h,1.17)
+ }
+ for(let i=0;i<8;i++)B(0xc4bda9,13.026,4.14+1.278*i,-15.86,.044,.014,7.435)
+ for(let i=1;i<13;i++)B(0xbaab64,9.058,1.266+1.153*i,-5.983,.019,.016,7.71)
 
  B(0x578087,-16.17,7.993,-3.987,3.048,13.34,.393)
  for(let j=0;j<=4;j++)B(perfil,-17.694+j*.762,7.99,-3.771,.061,13.34,.096)
@@ -51902,6 +52113,10 @@ function visitaColon30(coche=false){
  if(!coche){
   const k=cristofol62
   const vistas=new Map([
+   ['enlace',['Ausiàs March · Acceso a Ronda Est',[-207.18,9.21],[-231.33,10.06],-.114]],
+   ['jardin',['Ronda Est · Jardín de Aragó',puntoArago24(283.62,28.13),puntoArago24(298.66,31.9),-.093]],
+   ['entrada',['Carrer de la Mar · Glorieta',puntoArago24(441.71,25.12),puntoArago24(448.19,10.82),-.117]],
+   ['salida',['Carrer de la Mar · Paso ciclista',puntoArago24(449.02,3.54),puntoArago24(439.51,20.36),-.111]],
    ['mar',['Casa de Cultura · Carrer de la Mar',puntoColon30(-38.77,7.24),puntoArago24(462.92,-32.79),.054]],
    ['pmr',['Sant Cristòfol · Plaza reservada',k.p(12.81,-2.97),k.p(11.62,5.22),-.108]],
 
@@ -57377,6 +57592,8 @@ function humoPaso121(dt){
 
 
 function firmeConductor32(u,v,r,bici,altura=0,voladizo=false){
+ const pasoSur=libre66(u,v,r,bici?'bici':'coche')
+ if(pasoSur!==null)return pasoSur
  if(u>800){
 
 
@@ -57442,6 +57659,7 @@ function solidos32(c){
   const [chapa,espejos]=cajasCerradas54(c)
   return solidos32(chapa)||solidos32(espejos)
  }
+ if(choque66(c))return true
  if(c.x<800&&(!enRed19(c.x,c.z)||enGaraje5(c.x,c.z)))return false
  const [x,z]=coordenada8(c.x,c.z),r=Math.hypot(c.w,c.l)/2+.05
 
@@ -57509,6 +57727,8 @@ function labio32(x,z){
  return 0
 }
 function cotaRueda32(u,v){
+ const hSur=cota66(u,v)
+ if(hSur!==undefined)return hSur
  if(u>800){
   const enlace=cotaCrucePort99(u,v)
   if(enlace)return enlace
@@ -57892,6 +58112,7 @@ function vistaEjes32(q,proy,k){
   l.forEach((p,i)=>q[i?'lineTo':'moveTo'](...proy(p)))
   q.strokeStyle=color;q.lineWidth=Math.max(1,w*k);q.stroke()
  }
+ mapa66(camino)
  for(const p of [arago32,ejeOrxata32,march32.map(a=>coordenada8(...a)),caminoMiracle32,vertices33(ejeC33),vertices33(ejeMil33.slice(2)),eje36,[cristofol62.origen,cristofol62.fin],...[...brazos36,...Object.values(casco64),curva64].filter(e=>!e.sustituido64).map(e=>[e.p(e.desde||0),e.fin])]){
   camino(p,'#fff7e2',5.7);camino(p,'#507c76',2.45)
  }
@@ -58069,9 +58290,10 @@ function pavimento32(e,g,t){
  }
 }
 function* montarEjes32(p,ejes=ejes32){
+ if(ejes===ejes32)yield* montar66(p)
  for(const e of ejes){
   if(e.grupo&&palmet32.includes(e)&&avanceMarchXQC.sur)continue
-  if(e.sustituido64||e.soloEnlace64)continue
+  if(e.sustituido64||e.soloEnlace64||valencia32.indexOf(e)>=2)continue
   const [x,z]=e.origen,g=group(p,x,0,z)
   e.grupo=g;g.rotation.y=e.yaw;g.name=e.nombre
   const t=banco8(g,16,true)
@@ -58135,7 +58357,7 @@ function accesosTrafico32(dt){
  const p=x>1550&&x<2570&&-z>1220&&-z<2060&&sector32(x,-z,9)
  for(const ruta of accesos32){
   const {via,k,pose,fin}=ruta
-  const cerca=ruta.coret52?!!calle52(x,-z):ruta.divi43?cota43(x,-z)!=null:ruta.tribunal42?!!proyeccion42(x,-z,16):p&&via.includes(p.e)||ruta.f&&via===ejeC33&&juntoACervantes57()
+  const cerca=ruta.palmaret66?sector66(x,-z)?.eje?.via===ronda66:ruta.coret52?!!calle52(x,-z):ruta.divi43?cota43(x,-z)!=null:ruta.tribunal42?!!proyeccion42(x,-z,16):p&&via.includes(p.e)||ruta.f&&via===ejeC33&&juntoACervantes57()
   let f=ruta.f
   if(f&&!flujo8.includes(f)){
    ruta.f=null;ruta.espera=10
@@ -58170,7 +58392,7 @@ function accesosTrafico32(dt){
    retirarTrafico13(f);ruta.f=null;ruta.espera=6
    continue
   }
-  let margen=resto
+  let margen=Math.min(resto,ruta.freno?.(f.dist)??Infinity)
   if(via===ejeC33){
    if(!piloto8?.bus36)avisarPaso57(f,piloto8)
    margen=Math.min(margen,margenCervantes62(f,piloto8))
@@ -61895,8 +62117,14 @@ const mar62=[
  [-35.24,448.53,450.16,456.73,469.4],[-32.32,448.36,449.63,456.75,470.21],
  [-26.44,447.94,449.01,456.43,471.24],[-21,447.59,448.72,455.8,469.64],
  [-14,447.18,448.36,454.92,467.54],[-9.32,446.88,447.76,454.33,465.8],
- [-5.78,446.6,447,453.88,464],[-3.08,446.6,446.98,453.88,464],
- [.1,444,446.25,453.27,464],[7.23,442.1,443.59,450.94,464]
+ [-5.78,446.6,447.68,453.88,464],
+
+ ...Array.from({length:12},(_,i)=>{
+  const a=(i+1)*Math.PI/24
+  return [i===11?-3.68:-5.78+2.10*Math.sin(a),446.6,445.58+2.10*Math.cos(a),453.88,464]
+ }),
+ [-3.08,446.6,445.58,453.88,464],
+ [.1,444,446.25,453.27,464],[7.23,442.1,443.04,450.94,464]
 ]
 function seccionMar62(d){
  let i=1
@@ -61905,7 +62133,7 @@ function seccionMar62(d){
  return a.map((v,j)=>v+(b[j]-v)*k)
 }
 function zonaMar62(s,d){
- return d>=-35.84&&d< -5.76&&s>442&&s<471.24||s>446.61&&s<454.74&&d>=-5.76&&d<7.24
+ return d>=-35.84&&d< -5.76&&s>442&&s<471.24||(s>446.61||s>443.16&&d<=-3.68)&&s<454.74&&d>=-5.76&&d<7.24
 }
 function pasoMar62(s,d,r,coche){
  if(d< -32.32&&s>=456.75){
@@ -61914,7 +62142,7 @@ function pasoMar62(s,d,r,coche){
  }
  if(dentroArago24(s,d,r))return false
  const [,a,l,b,c]=seccionMar62(d)
- if(coche)return s>l+r&&s<b-r||d> -3.76&&d<3.64&&s<b-r
+ if(coche)return s>l+r&&s<b-r||d> -3.68+r&&d<3.64&&s<b-r
  if(d>=-5.76||nivelCasa61(s,d)!==undefined)return true
  return s>a+r&&s<c-r
 }
@@ -61926,6 +62154,7 @@ function cotaMar62(s,d){
  const y=nivelCasa61(s,d)
  if(y!==undefined)return y
  const [,a,l,b]=seccionMar62(d),k=Math.max(l-s,s-b)
+ if(s<l&&d>=-5.78&&d<=-3.68)return rasanteEsquina65(s,d)
  const base=.034+.013*ease8((-d-6)/21)
  const rebaje=Math.min((Math.abs(d+4.43)-1.21)/.65,(Math.abs(d+29.42)-1.23)/.77,(Math.abs(d+9.34)-1.12)/.64+.18)
  return base+.063*limit8(Math.max(rebaje,k/.93),0,1)*(k>0?1:0)
@@ -62027,7 +62256,7 @@ function calleMar62(g,t){
   const a=cortes[i-1],b=cortes[i],p=seccionMar62(a),q=seccionMar62(b)
   const suelo=(x,d)=>cotaMar62(x,d)
   const banda=(j,k)=>[[p[j],a],[q[j],b],[q[k],b],[p[k],a]]
-  plano(b<=-27.42?'espiga':'asfalto',banda(2,3),(x,d)=>.041+.012*ease8((-d-6)/21))
+  plano(b<=-27.42||a>=-9.32?'espiga':'asfalto',banda(2,3),(x,d)=>.041+.012*ease8((-d-6)/21))
   for(const lado of [-1,1]){
 
    if(lado===1&&b<=-32.32)continue
@@ -62059,7 +62288,7 @@ function calleMar62(g,t){
  recorrer31(contorno31(guia[0],[452.47,-32.81,452.23,-34.17,12]),(a,b)=>raya(a,b))
  for(let j=0;j<3;j++)raya([452.45-.078*j,-32.63-j*.59],[452.86+.158*j,-32.24-j*.59],.176)
  registro31(t,453.36,-30.97,.055,.299)
- imbornal62(t,447.36,-6.14,pi/2,.055)
+ esquinaMar65(g,t)
  imbornal62(t,449.11,-25.23,pi/2,.061)
  senal25(g,t,456.93,-27.99,'paso',obstaculo24,0)
  R(0xb32533,.04,457.13,.09,-31.29,457.13,2.63,-31.29)
@@ -62241,19 +62470,68 @@ function jardinRonda62(g,t){
  texto8(p,'Salida 9','#b72d3d','#fffaf6',-2.636,2.73,.152,1.63,.337)
  texto8(p,'Por V-21','#b72d3d','#fffaf6',-2.636,2.325,.152,1.63,.333)
  u.done()
- const o=group(g,442.51,0,22.53),v=banco8(o)
- o.rotation.y=-1.05
- v.R(0x99978c,.052,0,.11,0,0,3.59,0)
- obstaculo24(442.51,22.53,.138,.138)
- for(let i=0;i<4;i++){
-  const y=2.13+i*.447
-  v.B(i?0xedece3:0x285684,0,y,0,2.81,.418,.08)
-  if(i===1)texto8(o,'Port Saplaya   ↑','#edece3','#45403c',0,y,.054,2.59,.334)
-  if(i===0)texto8(o,'V-21   Barcelona   ↑','#285684','#fffdf4',0,y,.054,2.38,.329)
-  if(i===3)texto8(o,'←  Centre ciutat','#edece3','#45403c',0,y,.054,2.59,.334)
-  if(i===2)v.B(0xa6a59c,0,y,.044,1.96,.081,.017)
+
+
+ const o=group(g,435.68,0,16.92),v=banco8(o)
+ o.rotation.y=2.44
+ for(const x of [-.926,.926]){
+  v.R(0x858985,.048,x,.08,0,x,3.19,0)
+  obstaculo24(435.68+x*Math.cos(o.rotation.y),16.92-x*Math.sin(o.rotation.y),.11,.11)
+ }
+ for(const [j,label] of ['MALVA-ROSA','VALENCIA','Patacona'].entries()){
+  const y=2.177+j*.445
+  v.B(0x898c88,0,y,.034,2.67,.43,.075,.016)
+  v.B(0xf2f1e7,0,y,.081,2.618,.392,.024)
+  for(const x of [-.926,.926])v.B(0x9b9e98,x,y,-.066,.188,.104,.033)
+  texto8(o,label,'#f2f1e7','#242826',-.268,y-(j===2?.06:0),.099,1.804,j===2?.22:.295)
+  if(j===2)texto8(o,'Platja','#f2f1e7','#336787',-.812,y+.116,.1,.659,.122)
+  const flecha=group(o,1.021,y,.106),b=banco8(flecha)
+  flecha.rotation.z=j===1?-pi/2:0
+  b.B(0x2a2f2c,0,-.013,0,.048,.253,.009)
+  for(const k of [-1,1])b.B(0x2a2f2c,k*.054,.073,0,.048,.181,.009).rotation.z=k*.77
+  b.done()
  }
  v.done()
+}
+
+function rasanteEsquina65(s,d){return .034+.062*limit8(Math.max((seccionMar62(d)[2]-s)/.89,(-d-5.03)/.74),0,1)}
+
+
+function esquinaMar65(g,t){
+ const {B,R}=t,acera=loseta58('#c3bcae',12,12)
+ const perfil=mar62.filter(([d])=>d>=-5.78&&d<=-3.68).map(([d,,l])=>[l,d])
+ const canto=perfil.concat([[443.16,-3.68]])
+ const suelo=rasanteEsquina65
+
+ recorrer31(perfil,([x,a],[y,b])=>{
+  const u=Math.max(x-.89,443.16),v=Math.max(y-.89,443.16)
+  malla31(g,'Rebaje del portón',[[u,a],[v,b],[y,b],[x,a]],acera,suelo)
+  malla31(g,'Esquina de ladrillo',[[443.16,a],[443.16,b],[v,b],[u,a]],acera,.096)
+ })
+ perfil31(t,canto,(s,d)=>suelo(s,d)+.009,.127)
+ for(let j=0;j<9;j++){
+  const d=-4.95+j*.142,s=seccionMar62(d)[2]
+  B(0xbea680,s-1.024,.103,d,.285,.012,.131)
+ }
+ registro31(t,445.04,-4.43,.101,.268)
+ for(const x of [444.74,445.86])B(0x69625b,x,.104,-5.24,.232,.014,.331)
+ for(const d of [-5.98,-5.43])imbornal62(t,447.94,d,Math.PI/2,.055)
+
+ for(const s of [443.45,446.29])B(0xc9baa1,s,.345,-5.528,.568,.69,.113)
+ B(0xc6bca7,446.37,.345,-6.034,.514,.69,.912)
+ for(let j=0;j<21;j++)B(j%4?0x875437:0x815134,444.829,.163+j*.134,-5.516,2.44,.129,.027)
+ for(const dx of [-1.257,1.257])B(0x684732,444.829+dx,1.472,-5.513,.055,2.97,.071)
+ B(0x433732,444.829,2.898,-5.502,2.57,.097,.083)
+ B(0xb69256,444.829,.108,-5.298,2.589,.061,.398)
+ B(0xdacdb2,446.24,2.84,-5.504,.318,.378,.037)
+ for(const j of [0,1,2])B(0x856445,446.24,2.737+.085*j,-5.48,.224,.017,.022)
+ const x=443.123
+ R(0x302f2b,.026,x,3.027,-5.59,x,3.027,-4.97)
+ R(0x302f2b,.021,x,2.791,-5.59,x,3.027,-5.071)
+ B(0xd4c59f,x,3.211,-4.97,.212,.348,.212)
+ for(const i of [-1,1])for(const j of [-1,1])B(0x262925,x+.11*i,3.211,-4.97+.11*j,.018,.357,.018)
+ for(const h of [3.047,3.409])B(0x262925,x,h,-4.97,.297,.047,.298)
+ R(0x262925,.056,x,3.424,-4.97,x,3.52,-4.97)
 }
 ;
 
@@ -62997,6 +63275,939 @@ function recintos64(e,g,t,solid){
   B(0xb49b77,89.88,.024,15.43,39.58,.051,21.14)
   for(let i=0;i<47;i++)O(i%2?0xc1ac8d:0x9b865d,71+i*7.231%37,.048,6+i*5.812%19,.329,.017,.24)
  }
+}
+;
+
+
+
+const origen66=coordenada8(0,-100)
+function atlas66(x,z){
+ return [origen66[0]-cx19*x+sx19*(z+100),origen66[1]-sx19*x-cx19*(z+100)]
+}
+function metros66(u,v){
+ const a=u-origen66[0],b=v-origen66[1]
+ return [-cx19*a-sx19*b,-100+sx19*a-cx19*b]
+}
+const sectores66=new Map(),vias66=[]
+function celda66(x,z){return Math.floor(x/24)+128*Math.floor(z/24)}
+function indexar66(tipo,obj,puntos,r){
+ const xs=puntos.map(p=>p[0]),zs=puntos.map(p=>p[1])
+ for(let i=Math.floor((Math.min(...xs)-r)/24);i<=Math.floor((Math.max(...xs)+r)/24);i++)
+  for(let j=Math.floor((Math.min(...zs)-r)/24);j<=Math.floor((Math.max(...zs)+r)/24);j++){
+   const k=i+j*128
+   if(!sectores66.has(k))sectores66.set(k,{viales:[],muros:[],soleras:[]})
+   sectores66.get(k)[tipo].push(obj)
+  }
+}
+
+
+function via66(id,puntos,ancho,izq,der,pasos=[],bocas=[],datos={}){
+ const via={id,puntos,ancho,izq,der,pasos,bocas,...datos},tramos=[]
+ let l=0
+ for(let j=1;j<puntos.length;j++){
+  const origen=puntos[j-1],fin=puntos[j]
+  const e={...marco29({origen,fin}),s:l,via}
+  l+=e.l;tramos.push(e)
+  indexar66('viales',e,[origen,fin],Math.max(izq,der,ancho)+2)
+ }
+ const normal=(a,b=a)=>{
+  const k=1+a.u*b.u+a.v*b.v
+  return [-(a.v+b.v)/k,(a.u+b.u)/k]
+ }
+ const normales=tramos.map((e,i)=>normal(e,tramos[i-1]))
+ normales.push(normal(tramos.at(-1)))
+ const tramo=s=>tramos.find(e=>e.s+e.l>=s)||tramos.at(-1)
+ function p(s,d=0){
+  const e=tramo(s),i=tramos.indexOf(e),f=limit8((s-e.s)/e.l,0,1)
+  const a=normales[i],b=normales[i+1],[x,z]=e.p(s-e.s)
+  return [x+d*(a[0]+(b[0]-a[0])*f),z+d*(a[1]+(b[1]-a[1])*f)]
+ }
+ vias66.push(via)
+ return Object.assign(via,{l,tramos,tramo,p})
+}
+const ronda66=via66('Ronda Est',[
+ [-257.40748,-93.9053],[-259.85,-149.19],[-262.29,-198.48],[-263.22,-217.32],[-263.5,-223.1],
+ [-263.1,-232.6],[-261.5,-241.01],[-257.36,-252.51],[-252.4,-259.6],[-246.8,-265.22],
+ [-233.66,-273.15],[-225.3,-275.81],[-217.69,-276.55],[-205,-276.12],[-147.27,-267.44],
+ [-12.9,-246.88],[57.36,-231.85],[161.72,-213.54],[192.32,-211.23],[236.96,-213.28],
+ [270.56,-218.65],[297.79,-224.43],[336.88,-231.07],[392.79,-235.72],[406.45,-227.66],[420.87,-219.71]
+],3.58,6.43,7.3,[279.1,486.8,841.6],[
+ [55.3,4.6,1],[104.7,2.95,-1],[147.4,6,-1],[208,4.3,-1],[279.1,3.8,-1],[486.8,3.6,1],
+ [592.8,4,1],[692,3.6,-1],[702.2,3.5,-1],[769.7,12.6,1],[803,4.6,1],[825.8,7.2,-1]
+])
+const avenida66=via66('Avinguda de l’Orxata',[
+ [450.27,-260.96],[433.78,-238.37],[420.87,-219.71],[397.2,-189.06],[340.1,-110.94]
+],6.8,11,11,[37.9,69.3],[[28,8.3,1],[50.7,5.7,1],[121.8,5.05,1],[165,2.7,1]])
+const vuelta66=via66('Accés al Palmaret',[[433.78,-238.37],[410.55,-237.13],[392.79,-235.72]],2.53,4.6,4.5,[23.3],[[0,11,-1],[0,11,1],[41,7,-1],[41,7,1]],{unico:true})
+const lateral66=via66('Mossén Vicent Ramon',[[296.62,-86.84],[296.46,-95.6],[295.12,-119.3],[294.36,-204.09],
+ [296.3,-213.66],[303.83,-220.21],[320.51,-223.75],[336.88,-231.07]],2.25,6.14,8.35,[9.2],[[54,3.4,-1],[77,3.2,-1]],{unico:true})
+const ramal66=via66('Mestre Serrano',[[-229.3,-148.77],[-259.85,-149.19]],3.06,5.15,5.15,[20.9],[[0,4.7,1],[0,4.7,-1]],{unico:true})
+const camino66=via66('Camí de l’Horta',[[-268.09,-290.31],[-265.72,-252.35],[-261.5,-241.01]],1.8,2.45,2.45,[],[],{unico:true})
+const huerta66=via66('Senda de l’Horta',[[-262.29,-198.48],[-277,-200.04],[-299.52,-202.36]],1.78,2,2)
+const serra66=via66('Accés sud',[[-268.09,-290.31],[-249,-286.8],[-232,-282.9],[-217.69,-276.55]],1.94,2.53,2.53,[],[],{unico:true})
+const aldi66=marco29({origen:[302.82,-209.68],fin:[364.42,-218.77]})
+const limites66=(v,s)=>v===ronda66?[s<143?6.43:5.52,s<140?8.2:s<215?5.85:7.3]:
+ v===lateral66&&s>118?[4.24,4.05]:[v.izq,v.der]
+function boca66(v,s,k,r=0){return v.bocas.some(([m,w,l])=>l===k&&Math.abs(m-s)<=w+r)}
+function altura66(v,s){
+ if(v===avenida66)return .048-.027*limit8((s-v.l+4.9)/4,0,1)
+ if(v===ronda66)return .032+.016*limit8(s/26,0,1)
+ if(v===lateral66)return .021+.027*limit8((s-1)/5,0,1)
+ return .048
+}
+function anden66(v,s,k){
+ let f=1
+ for(const m of v.pasos)f=Math.min(f,(Math.abs(s-m)-1.62)/.79)
+ for(const [m,w,l] of v.bocas)if(k===l)f=Math.min(f,(Math.abs(s-m)-w)/.7)
+ if(v===ronda66&&k<0&&s<142)f=Math.min(f,.28)
+ return .078*limit8(f,0,1)
+}
+function cerca66(u,v){return u>1640&&u<2500&&v>1650&&v<2290}
+function proyeccion66(x,z,c=sectores66.get(celda66(x,z))){
+ let mejor,dist=Infinity
+ if(!c)return
+ for(const e of c.viales){
+  const [a,d]=e.sd(x,z),via=e.via
+  const fuera=Math.max(0,-a,a-e.l),s=e.s+limit8(a,0,e.l)
+  if(fuera>2.65||a<-.02&&!e.s||a>e.l+.02&&e===via.tramos.at(-1))continue
+  const r=Math.abs(d),k=d<0?-1:1
+  if(r>limites66(via,s)[+(k>0)])continue
+  const peso=r-via.ancho+fuera*.52
+  if(peso>=dist)continue
+  dist=peso
+  mejor={via,s,d,k,r}
+ }
+ return mejor
+}
+function caja66(tipo,x,z,w,l,a,h,peatonal=false){
+ const o={x,z,w:w/2,l:l/2,c:Math.cos(a),q:Math.sin(a),a,h,peatonal}
+ indexar66(tipo,o,[[x,z]],Math.hypot(w,l)/2+3.3)
+}
+function contiene66(o,x,z,r){
+ const i=x-o.x,j=z-o.z
+ return Math.abs(i*o.c-j*o.q)<o.w+r&&Math.abs(i*o.q+j*o.c)<o.l+r
+}
+function sector66(u,v,r=0){
+ if(!cerca66(u,v))return
+ const [x,z]=metros66(u,v),c=sectores66.get(celda66(x,z))
+ if(!c)return
+ const solera=c.soleras.find(o=>contiene66(o,x,z,0))
+ const eje=proyeccion66(x,z,c)
+ if(!eje&&!solera&&!c.muros.some(o=>contiene66(o,x,z,r)))return
+ return {x,z,c,solera,eje}
+}
+function cota66(u,v){
+ const t=sector66(u,v)
+ if(!t)return
+ const {x,z,solera:o,eje:e}=t
+ if(o&&typeof o.h==='function')return o.h(x,z)
+ if(o)return o.h
+ if(e)return altura66(e.via,e.s)+(e.r>e.via.ancho?anden66(e.via,e.s,e.k):0)
+ return .048
+}
+function libre66(u,v,r,tipo){
+ const t=sector66(u,v,r)
+ if(!t)return null
+ const {x,z,c,eje:e,solera:o}=t
+ if(c.muros.some(m=>contiene66(m,x,z,r)))return false
+ if(tipo==='pie')return true
+ if(o&&!o.peatonal)return true
+ if(!e)return tipo==='bici'&&!!o
+ const {via,s,k,r:b}=e
+ if(b<=via.ancho+.07||boca66(via,s,k))return true
+ if(via===lateral66&&s>14&&s<115&&b<(k>0?7:4.55))return true
+ return tipo==='bici'&&(via===ronda66&&k<0&&s<156||via===huerta66||via===camino66)
+}
+function choque66(c){
+ if(!cerca66(c.x,c.z))return false
+ const [x,z]=metros66(c.x,c.z),lista=sectores66.get(celda66(x,z))?.muros
+ if(!lista)return false
+ const coche={x,z,a:c.a-giroCiudad8,w:c.w,l:c.l}
+ return lista.some(m=>contiene66(m,x,z,3.2)&&cruce8(coche,{x:m.x,z:m.z,w:m.w*2,l:m.l*2,a:m.a},.01))
+}
+
+function reemplazo66(capas,a,i){
+ return a===capas.via[159]||a===capas.via[161]||a===capas.via[162]||
+  a===capas.via[160]&&i<3||a===capas.via[719]&&i>=3||
+  [690,1555,1574,1588].some(k=>a===capas.calle[k])||
+  [1374,4351,4471,1296].some(k=>a===capas.senda[k])
+}
+function parcela66(pts){
+ if(!cerca66(...pts[0]))return false
+ const p=pts.map(([u,v])=>metros66(u,v))
+ const [x,z]=p.reduce(([a,b],[u,v])=>[a+u/p.length,b+v/p.length],[0,0])
+ return x>298&&x<410&&z< -123&&z> -227||x>149&&x<205&&z< -161&&z> -205||
+  x< -232&&x> -260&&z< -184&&z> -222||x> -165&&x< -102&&z< -269&&z> -305||
+  x>350&&x<395&&z> -157&&z< -95||x> -195&&x<151&&z< -196&&
+  p.some(([a,b])=>{const [,d]=ronda66.tramo(a< -13?380:a<58?450:500).sd(a,b);return d>0&&d<19})
+}
+function mapa66(camino){
+ for(const e of vias66){
+  const puntos=e.puntos.map(p=>atlas66(...p))
+  camino(puntos,'#fff7e2',e.ancho*2);camino(puntos,'#507c76',Math.min(3,e.ancho))
+ }
+ camino([0,44,104,144].map(s=>atlas66(...ronda66.p(s,-5.2))),'#b25d50',1.45)
+}
+
+
+
+const fases66=[
+ [ronda66,276,1,true],[ronda66,282.3,-1,true],[ronda66,483.6,1,true],[ronda66,490,-1,true],
+ [ronda66,837.6,1,false],[vuelta66,20,1,false],
+ [avenida66,19.5,1,true],[avenida66,73,-1,true]
+]
+function freno66(via,s,k){
+ let dist=Infinity
+ for(const [v,m,l,h] of fases66){
+  if(v!==via||k!==l)continue
+  const d=(m-s)*k-2.33
+  if(d>=-.65&&faseLuz9(h)!==2)dist=Math.min(dist,d)
+ }
+ return dist
+}
+function trafico66(k){
+
+
+ const fin=k>0?ronda66.l:ronda66.tramos.at(-2).s+vuelta66.l
+ function punto(m){
+  if(k===1)return ronda66.p(m,1.73*limit8((829-m)/9,0,1))
+  const n=fin-m
+  if(n<vuelta66.l)return vuelta66.p(n)
+  return ronda66.p(m,-1.73*limit8((829-m)/9,0,1))
+ }
+ function pose(m){
+  const [x,z]=atlas66(...punto(m)),[a,b]=atlas66(...punto(m+k*.65))
+  return {x,z,a:Math.atan2(a-x,b-z)}
+ }
+ return {id:k>0?'09':'04',pose,k,fin,espera:1,via:[],palmaret66:true,
+  freno:m=>k<0&&fin-m<vuelta66.l?freno66(vuelta66,fin-m,1):freno66(ronda66,m,k)}
+}
+accesos32.push(trafico66(1),trafico66(-1))
+for(const ruta of accesos32)if(ruta.via===valencia32){
+ ruta.freno=m=>freno66(avenida66,m-valencia32[2].inicio,ruta.k)
+}
+function preparar66(p){
+ const [x,z]=atlas66(0,0),g=group(p,x,0,z)
+ g.name='Ronda Est · Palmaret · Orxata'
+ g.rotation.y=giroCiudad8
+ return g
+}
+function* montar66(p){
+ const g=preparar66(p)
+ for(const via of vias66){
+  const b=banco8(g,38,true)
+  firme66(via,b,g)
+  yield* b.lotesListos(true)
+  yield
+ }
+ for(const crear of [huertos66,jardines66,viviendas66,colegio66,comercio66,aparcamiento66,horchateria66,parque66]){
+  const b=banco8(g,38,true)
+  crear(b,g)
+  yield* b.lotesListos(true)
+  yield
+ }
+}
+;
+
+
+function piezas66(t,g,e){
+ const p=(s,d)=>e.p(s,d)
+ const a=s=>e.tramo?e.tramo(s).yaw:e.yaw
+ const xyz=(s,y,d)=>{const [u,v]=p(s,d);return [u,y,v]}
+ const caja=(color,s,y,d,l,h,w,ang=0)=>{
+  const o=t.B(color,...xyz(s,y,d),l,h,w);o.rotation.y=a(s)+ang;return o
+ }
+ const bloque=(s,d,l,w,ang=0)=>caja66('muros',...p(s,d),l,w,a(s)+ang)
+ const piso=(s,d,l,w,h=.048,peatonal=false)=>caja66('soleras',...p(s,d),l,w,a(s),h,peatonal)
+ const tubo=(c,r,s,y,d,u,b,v,n=7)=>t.R(c,r,...xyz(s,y,d),...xyz(u,b,v),n)
+ const rotulo=(m,b,f,s,y,d,w,h,ang=0,font)=>texto8(g,m,b,f,...xyz(s,y,d),w,h,a(s)+ang,font)
+ const arbol=(s,d,k=1.08,palma=false)=>{
+  if(palma)palmera14(t,...p(s,d))
+  else arboleda19(t,...p(s,d),ruido17(6500+Math.round(s*10)),k)
+  bloque(s,d,.36,.36)
+ }
+ const senal=(s,d,tipo,k)=>senal25(g,t,...p(s,d),tipo,()=>bloque(s,d,.12,.12),a(s)-k*pi/2)
+ return {p,a,xyz,caja,bloque,piso,tubo,rotulo,arbol,senal}
+}
+function cortes66(v,a,b,paso){
+ const p=new Set([a,b])
+ for(const e of v.tramos)if(e.s>a&&e.s<b)p.add(e.s)
+ for(let s=a+paso;s<b;s+=paso)p.add(s)
+ return [...p].sort((a,b)=>a-b)
+}
+function tramo66(v,a,b,paso,fn){
+ const cortes=cortes66(v,a,b,paso)
+ for(let i=1;i<cortes.length;i++)fn(cortes[i-1],cortes[i],(cortes[i-1]+cortes[i])/2)
+}
+function superficie66(g,mat,caras){
+
+ const pos=[],uv=[]
+ for(const [a,b,c,d] of caras)for(const p of [a,d,c,c,b,a]){
+  pos.push(...p);uv.push(p[0],-p[2])
+ }
+ const geom=new T.BufferGeometry()
+ geom.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geom.computeVertexNormals()
+ surface(g,geom,mat,0,0,0).receiveShadow=true
+}
+function firme66(v,t,g){
+ const {p,xyz,caja,bloque,tubo,senal,rotulo}=piezas66(t,g,v)
+ const l=v.l,w=v.ancho,r=v===ronda66,av=v===avenida66,lat=v===lateral66
+ const bl=0xf5eddb,asfalto=[],aceras=[],pista=[]
+
+ const desde=v===vuelta66?7.3:v===huerta66?3.5:0
+ const hasta=l-(r?6.7:v===vuelta66?3.35:v===ramal66||v===camino66||lat?3.4:v===serra66?5.5:0)
+ const base=s=>altura66(v,s)
+ const pt=(s,d,h=0)=>xyz(s,base(s)+h,d)
+ const linea=(a,b,d,c=bl,ancho=.105,h=.009)=>segmento31(t,p(a,d),p(b,d),base((a+b)/2)+h,ancho,.006,c)
+ const cortes=cortes66(v,desde,hasta,3.8)
+ for(const [m,b] of [...v.bocas,...v.pasos.map(s=>[s,1.62])])for(const k of [-1,1])for(const a of [b,b+.78]){
+  if(m+k*a>desde&&m+k*a<hasta)cortes.push(m+k*a)
+ }
+ cortes.sort((a,b)=>a-b)
+ for(let j=1;j<cortes.length;j++){
+  const a=cortes[j-1],b=cortes[j],s=(a+b)/2
+  if(b-a<.0001)continue
+  asfalto.push([pt(a,-w),pt(b,-w),pt(b,w),pt(a,w)])
+  for(const k of [-1,1]){
+   const da=limites66(v,a)[+(k>0)]*k,db=limites66(v,b)[+(k>0)]*k
+   const ha=anden66(v,a,k),hb=anden66(v,b,k),d=w*k
+   const ciclista=r&&k<0&&s<142&&!boca66(v,s,k)
+   const A=pt(a,d,ha),B=pt(b,d,hb),C=pt(b,db,hb),D=pt(a,da,ha)
+   const caras=boca66(v,s,k)?asfalto:ciclista?pista:aceras
+   caras.push(k>0?[A,B,C,D]:[D,C,B,A])
+   if(ha+hb>.003)t.Q(0x9d958b,A,B,pt(b,d,-.025),pt(a,d,-.025))
+   if(ciclista)linea(a,b,-6.27,bl,.067,.027)
+   if(boca66(v,s,k,.15)||v.pasos.some(m=>Math.abs(s-m)<1.9))continue
+   if(!lat)linea(a,b,k*(w-.2),bl,.094)
+   if(Math.min(ha,hb)>.068)linea(a,b,d+k*.09,lat&&s<17?0xd4a034:0xbcb2a2,.174,.082)
+  }
+ }
+ superficie66(g,asfaltoArago24(),asfalto)
+ if(aceras.length)superficie66(g,pavimento30('acera'),aceras)
+ if(pista.length)superficie66(g,piel31('bici','#bd5b58',0,2.1),pista)
+ const libre=s=>!v.pasos.some(m=>Math.abs(s-m)<2.7)&&!v.bocas.some(([m,b])=>Math.abs(m-s)<b+1.5)
+ if(r||av)tramo66(v,desde,hasta,2.97,(a,b,s)=>{
+  if(!libre(s)||r&&s>821||av&&s>18&&s<62)return
+  if(av){
+   linea(a,b,0)
+   for(const k of [-1,1])linea(a,a+(b-a)*.53,k*3.23)
+  }else{
+   for(const k of [-1,1])linea(a,b,k*.134,bl,.082)
+   linea(a,b-(b-a)*(s<147||s>715?.28:0),0,0xb74744,.17)
+  }
+ })
+ for(const s of v.pasos){
+  for(let d=-w+.46;d<w-.18;d+=.89)caja(bl,s,base(s)+.007,d,2.88,.009,.43)
+  for(const k of [-1,1]){
+   if(!v.unico||k===1)linea(s-k*3.06-.125,s-k*3.06+.125,v.unico?0:k*w/2,bl,v.unico?w*1.82:w-.21)
+   if(r&&s<800)senal(s-k*2.35,k*(w+.57),'paso',k)
+  }
+ }
+ if(av){
+
+  const verts=[[402.7,-234.28],v.p(39.5,9.3),v.p(47.3,9.3)].map(([x,z])=>[x,.139,z])
+  t.Q(0xb9ada2,verts[0],verts[2],verts[1])
+  for(let i=0;i<3;i++){
+   const [u,,z]=verts[i],[x,,b]=verts[(i+1)%3]
+   segmento31(t,[u,z],[x,b],.087,.203,.142,0xccc1aa)
+   caja66('muros',(x+u)/2,(b+z)/2,Math.hypot(x-u,b-z),.24,-Math.atan2(b-z,x-u))
+  }
+  for(const s of [41,44.5,48])for(const k of [-1,1])caja(0xe4c25e,s,.058,0,5.02,.007,.123,k*.72)
+  for(const m of [66,142,177])for(const k of [-1,1]){
+   caja(bl,m,.056,1.65*k,2.46,.008,.133)
+   for(const j of [-1,1])caja(bl,m+1*k,.056,1.65*k+j*.274,1.31,.008,.14,j*k*.49)
+  }
+ }
+ for(const [via,m,k,h] of fases66)if(v===via){
+  const d=k*(w+(av?1.73:.63))
+  tubo(0x41494b,.087,m,.02,d,m,5.51,d)
+  bloque(m,d,.18,.18)
+  tubo(0x41494b,.071,m,5.49,d,m,5.84,d-k*2.8)
+  const optica=(s,y,d,peaton)=>{
+   const bombillas=[]
+   caja(0x23292b,s,y,d,.32,.98,.44)
+   for(let j=0;j<3;j++){
+    const mat=new T.MeshBasicMaterial({color:0x151f24})
+    bombillas.push(mat)
+    if(peaton&&j===1)continue
+    const Y=y+.311*(1-j)
+    if(peaton)tubo(mat,.112,s,Y,d,s,Y,d-Math.sign(d)*.244)
+    else tubo(mat,.124,s,Y,d,s-k*.188,Y,d,14)
+   }
+   semaforos9.push({bombillas,horizontal:peaton?!h:h})
+  }
+  optica(m,5.37,d-k*2.8,false)
+  optica(m,2.84,d,false)
+  optica(m,1.84,d,true)
+  if(v.unico){
+   tubo(0x41494b,.056,m,0,-d,m,2.32,-d)
+   bloque(m,-d,.12,.12)
+   optica(m,1.84,-d,true)
+  }
+ }
+ if(r){
+
+  for(const [a,b] of [[0,101.46],[108.05,140.8]]){
+   for(let m=a;m<=b;m+=2.25)tubo(0xb64330,.039,m,.065,-3.85,m,.76,-3.85)
+   tramo66(v,a,b,4.5,(i,j,s)=>{
+    for(const y of [.42,.734])segmento31(t,p(i,-3.85),p(j,-3.85),y,.055,.056,0xc4543e)
+    segmento31(t,p(i,-3.85),p(j,-3.85),.113,.21,.122,0xb7afa4)
+    bloque(s,-3.85,j-i,.22)
+   })
+   for(const m of [a,b])tubo(0xb64330,.039,m,.06,-3.85,m,.76,-3.85)
+  }
+  for(const s of [100,109]){
+   const k=s===100?1:-1
+   const o=rotulo('STOP','#b45b55','#f5eede',s,.078,-5.24,1.52,.79,-k*pi/2)
+   o.rotateX(-pi/2)
+   caja(bl,s+k*.57,.078,-5.24,.117,.012,2.1)
+  }
+  for(const s of [41,112,254,505,636,756])for(const k of [-1,1]){
+   caja(bl,s,.058,1.78*k,2.45,.006,.15)
+   for(const u of [-1,1])caja(bl,s+1.04*k,.059,1.78*k+u*.273,1.24,.006,.14,u*k*.51)
+  }
+  for(const s of [235,316])senal(s,4.05,'30',1)
+  for(const s of [108.8,137.7])senal(s,-6.23,'stop',s>125?1:-1)
+  for(let j=0;j<4;j++)rotulo('❯','#fbf7f0','#c22028',153,1.15,-3.8-j*.59,.6,.81,-pi/2-.23)
+  for(const d of [-4.06,-5.22])tubo(0x787777,.055,153,0,d,153,1.24,d)
+ }
+ if(v===ramal66){
+  for(const k of [-1,1]){
+   senal(23.8,k*3.32,'no',-1)
+   caja(0xc9c6b8,21,.119,k*2.88,9.34,.113,.85)
+   for(let j=0;j<7;j++){
+    const m=16.48+j*1.48,d=k*(2.76+(j===6?.35:0))
+    tubo(0x298264,.093,m,.14,d,m,.91,d)
+    for(const y of [.61,.79])tubo(bl,.094,m,y,d,m,y+.071,d)
+    bloque(m,d,.19,.19)
+   }
+  }
+  senal(24.68,2.48,'stop',1)
+  const o=rotulo('STOP','#626164','#fcf8ed',24.4,.062,0,2.64,1.25,-pi/2)
+  o.rotateX(-pi/2)
+ }
+}
+;
+
+
+function huertos66(t,g){
+ const v=ronda66,{p,caja,bloque,tubo,arbol,xyz}=piezas66(t,g,v),azar=ruido17(6541)
+ const cortes=[[0,37],[47,101],[108,138],[218,271],[306,332],[341,475],[501,684],[708,779]]
+ for(const [a,b] of cortes){
+  const defensa=a>=306,agua=[]
+  const d=a<140?-7.2:-6.09
+  tramo66(v,a,b,5,(i,j,s)=>{
+   const l=j-i
+   agua.push([xyz(i,.016,d-.6),xyz(j,.016,d-.6),xyz(j,.016,d+.58),xyz(i,.016,d+.58)])
+   for(const k of [-1,1])segmento31(t,p(i,d+k*.68),p(j,d+k*.68),.086,.16,.265,0x948977)
+   bloque(s,d,l,1.42)
+   if(defensa){
+    for(const y of [.49,.66])segmento31(t,p(i,-4.32),p(j,-4.32),y,.14,.16,0x9a9c92)
+    bloque(s,-4.32,l,.13)
+    for(const m of [s,i])caja(0x747a73,m,.4,-4.32,.11,.73,.11)
+   }
+   if(a===708||s>34&&s<46)for(let f=i;f<j;f+=1.3)t.O(0x657537,...xyz(f,.57,d-.95),1.25,.84+azar(),.81)
+  })
+  superficie66(g,new T.MeshPhongMaterial({color:0x446961,shininess:54}),agua)
+ }
+
+ const parcelas=[[0,42],[45,101],[110,153],[211,265],[308,350],[353,392],[394,452],[455,480],[496,550],[552,627],[629,689],[708,730],[732,765],[767,812]]
+ for(const [a,b] of parcelas){
+  const d=a<200?8:7.01,mat=cultivo62(azar()>.46?'surcos':'erial'),surcos=[]
+  const y=-.075+azar()*.084
+
+
+  const e=v.tramo((a+b)/2)
+  const vertice=(s,r,h)=>{
+   const [x,z]=e.p(s-e.s,-r)
+   return [x,h,z]
+  }
+  const fondo=87+azar()*47
+  for(const [i,j,h,k] of [[d,d+2,.072,y],[d+2,fondo,y,y-.023]]){
+   surcos.push([vertice(a,j,k),vertice(b,j,k),vertice(b,i,h),vertice(a,i,h)])
+  }
+  superficie66(g,mat,surcos)
+  for(let m=a+1;m<b-1;m+=1.56){
+   const u=vertice(m,d+2,.02),w=vertice(m,fondo,.02)
+   segmento31(t,[u[0],u[2]],[w[0],w[2]],.012,.29,.066,a%3?0x75823f:0x947347)
+  }
+  for(let m=a;m<b;m+=14)arbol(m,-fondo+.7,1.2+azar())
+ }
+
+ for(let s=35;s<48;s+=.44){
+  const d=-7.55-azar()*2.13,h=1.65+azar()*2.5
+  for(const k of [-1,0,1])tubo(k?0x717736:0x556831,.051,s,0,d,s+.24*k,h+azar(),d-.5,5)
+ }
+ for(const d of [-6.48,-9.41]){
+  caja(0xb34b39,42,1.02,d,8.35,.067,.067)
+  for(let m=38;m<=46;m+=1.3)tubo(0x9c463c,.048,m,.02,d,m,1.05,d)
+ }
+ for(const s of [29,144,234,385,547,688,769]){
+  const h=4+azar()*3
+  caja(0xddcfb4,s,h/2,-142,14,h,9)
+  caja(0xa8593b,s,h,-142,14.4,.29,9.3)
+ }
+}
+function seto66(t,g,v,a,b,d,h){
+ const {p,xyz,bloque}=piezas66(t,g,v)
+ const r=ruido17(652+a)
+ tramo66(v,a,b,3.8,(i,j,s)=>{
+  segmento31(t,p(i,d),p(j,d),h/2,1.05,h,0x496231,-.03)
+  bloque(s,d,j-i,1.05)
+  for(let l=i;l<j;l+=.85)t.O(r()<.4?0x647941:0x536d39,...xyz(l,h,d),.83,.18+r()*.21,.59)
+ })
+}
+function jardines66(t,g){
+ const v=ronda66,{caja,bloque,tubo,arbol,xyz}=piezas66(t,g,v)
+ for(const [a,b,d,h] of [[0,45,4.52,1.37],[63,97,4.72,1.45],[98,138,4.84,2.4],[141,173,5,2.03],[180,184.4,4.8,1.63],[223,270,7.3,.81]]){
+  seto66(t,g,v,a,b,d,h)
+  for(let m=a+3;m<b;m+=8.7)arbol(m,d+1,1.47,m<20||m>96&&m<135)
+ }
+ for(const [a,b] of [[0,45],[63,97],[220,271],[287,330],[332,395],[400,467],[504,542]]){
+  const w=a<100?14:7.15,d=a<100?13.5:9.94
+  tramo66(v,a,b,8,(i,j,s)=>caja(0x869054,s,.061,d,j-i,.082,w))
+  for(let m=a+6;m<b;m+=14.5)arbol(m,d-1,1.53)
+ }
+ for(let s=13;s<815;s+=32){
+  if(s>737&&s<783||boca66(v,s,1,1.4)||v.pasos.some(m=>Math.abs(s-m)<4))continue
+  tubo(0x56595a,.065,s,0,4.15,s,7.52,4.15)
+  tubo(0x56595a,.056,s,7.51,4.15,s,8.1,2.77)
+  caja(0x444648,s,8.13,2.71,.54,.117,1.03)
+  caja(0xf7ecc9,s,8.064,2.71,.46,.046,.74)
+  bloque(s,4.15,.135,.135)
+ }
+
+
+ casaCampo66(t,g,marco29({origen:[-254.95,-211.7],fin:[-255.45,-202.7]}),8.2,-15,2.62,4.78,true)
+ const alq=marco29({origen:[-140.1,-278.65],fin:[-126.2,-276.56]})
+ casaCampo66(t,g,alq,13.43,-12.84,5.75,1.74,false)
+ casaCampo66(t,g,marco29({origen:alq.p(12.96,2.67),fin:alq.p(28.1,2.67)}),14.9,-11.2,4.63,1.69,false)
+ for(const s of [252,263,301])caja(0xd0c3a9,s,.186,-7.12,9.42,.372,.23)
+ for(const [a,b] of [[251,272],[276.6,282.7],[307,319]]){
+  for(const h of [.46,1.27])caja(0x46494a,(a+b)/2,h,-6.41,b-a,.045,.045)
+  for(let j=a;j<b;j+=.31)tubo(0x555752,.016,j,0,-6.41,j,1.26,-6.41,5)
+  bloque((a+b)/2,-6.41,b-a,.082)
+ }
+ caja(0xb5aa94,279,.024,-8.12,21,.035,5.17)
+ for(const s of [276.5,304.5])arbol(s,-9.1,.84)
+}
+function casaCampo66(t,g,e,w,d,h,subida,barraca){
+ const {caja,bloque,xyz,tubo}=piezas66(t,g,e)
+ const k=Math.sign(d),teja=barraca?0x644331:0xb06548
+ caja(0xe5ddd0,w/2,h/2,d/2,w,h,Math.abs(d))
+ bloque(w/2,d/2,w,Math.abs(d))
+ for(const m of [0,d]){
+  for(const lado of [-1,1])t.Q(0xebe4d9,xyz(lado>0?w:0,h,m),xyz(w/2,h+subida,m),xyz(lado>0?0:w,h,m))
+ }
+ for(const lado of [-1,1]){
+  const l=Math.hypot(w/2,subida)
+  caja(teja,w/2+lado*w/4,h+subida/2,d/2,l+.55,.27,Math.abs(d)+.72).rotation.z=-lado*Math.atan2(subida,w/2)
+  for(let j=0;j<Math.abs(d)+.32;j+=.34)tubo(0x945a41,.041,w/2,h+subida+.134,k*(j-.19),w/2+lado*w/2,h+.149,k*(j-.19),5)
+ }
+ caja(0x735443,w*.47,1.21,-.05*k,1.53,2.48,.126)
+ for(const m of [.15,.78]){
+  for(const y of barraca?[1.71]:[1.71,4.34]){
+   caja(0x564637,m*w,y,-.09*k,1.02,1.32,.16)
+   caja(0x263031,m*w,y,-.19*k,.81,1.12,.059)
+   for(let j=-2;j<=2;j++)caja(0x584e45,m*w+j*.16,y,-.23*k,.034,1.15,.045)
+  }
+ }
+ if(barraca)for(const m of [.32,.68])caja(0x463b32,w*m,4.04,.086,.74,1.22,.19)
+ for(const y of barraca?[1.63]:[1.63,3.83])for(let i=1.35;i<Math.abs(d)-1;i+=3.8)caja(0x5e493e,-.035,y,k*i,.093,.65,1.1)
+ caja(0xa7957f,w/2,.27,-k*.087,w,.54,.16)
+}
+function viviendas66(t,g){
+ const e=ronda66,{caja,bloque,tubo,arbol}=piezas66(t,g,e)
+
+ const colores=[0xc77662,0xdeb293,0xe0c2a8,0xe7e4dc,0xc38963,0xcf9676,0xe1ccad,0xece7dd]
+ for(const [ini,fin,d,n] of [[216,258,16,2],[264,321,14,3],[322,410,14,3],[421,477,13.6,3],[493,536,13.3,2],[545,581,12,3]]){
+  const m=Math.round((fin-ini)/7.54),w=(fin-ini)/m,h=n*2.85+.9
+  for(let j=0;j<m;j++){
+   const s=ini+(j+.5)*w,f=colores[(j+ini)%colores.length]
+   caja(f,s,h/2,d+4.12,w+.045,h,8.28)
+   bloque(s,d+4.12,w,8.28)
+   caja(0xb16342,s,h,d+4.06,w+.058,.38,8.77)
+   caja(0xf1dec1,s,h-.27,d-.16,w,.18,.38)
+   caja(j%3?0xe2dfd3:0x826a56,s-w*.21,1.33,d-.07,2.91,2.62,.14)
+   for(let y=.35;y<2.61;y+=.31)caja(0x9c8b7b,s-w*.21,y,d-.147,2.82,.025,.02)
+   caja(0x624b3c,s+1.11,1.24,d-.06,1.16,2.42,.14)
+   tubo(0xa19280,.053,s+w*.47,0,d-.08,s+w*.47,h,d-.08)
+   for(let k=1;k<n;k++){
+    const y=1.68+k*2.79
+    for(const q of [-1,1]){
+     const x=s+q*1.65
+     caja(0xf0e6d9,x,y,d-.047,1.78,1.99,.16)
+     caja(0x3e5559,x,y,d-.141,1.51,1.74,.07)
+     caja(0xe1dfd6,x,y,d-.192,.079,1.72,.05)
+     caja(0xe6dac9,x,y+.61,d-.19,1.56,j%3===1?.83:.42,.11)
+    }
+    const f=j%3===0?.97:.45
+    caja(0xddd2bb,s,y-1,d-f/2,w-.31,.18,f)
+    caja(0x4d4840,s,y-.13,d-f,w-.38,.061,.052)
+    for(let i=.28;i<w-.18;i+=.28)caja(0x5c544e,s-w/2+i,y-.59,d-f,.038,.86,.036)
+   }
+   caja(0xae8e74,s, .31,d-2.37,w-.12,.62,.22)
+   if(j%2===0)arbol(s+2,d-1,.73)
+  }
+ }
+}
+function colegio66(t,g){
+ const v=ronda66,{caja,bloque,rotulo,arbol,tubo}=piezas66(t,g,v)
+ for(const [a,b] of [[515,535],[603,658],[662,718]]){
+  tramo66(v,a,b,6,(i,j,s)=>{
+   caja(0xba8261,s,.97,8.14,j-i+.05,1.88,.37)
+   for(const y of [.29,1.91])caja(0xd4c0a7,s,y,8.14,j-i+.08,.28,.53)
+   caja(0xe3ceaf,i,1.21,8.14,.47,2.42,.54)
+   bloque(s,8.14,j-i,.5)
+   for(let k=.47;k<1.8;k+=.2)caja(0xcb9875,s,k,7.948,j-i,.014,.025)
+  })
+ }
+ const f=marco29({origen:[167.36,-201.68],fin:[198.3,-202.6]})
+ const b=piezas66(t,g,f)
+ b.caja(0xc0c1ba,15.77,7.18,10.64,31.54,8.6,21.28)
+ b.caja(0x596366,15.77,2.71,10.64,31.76,.36,21.42)
+ b.caja(0x445661,15.77,1.38,4,30.77,2.83,.16)
+ for(let s=.38;s<31.6;s+=4.43)for(const d of [.61,10.51,20.54])b.caja(0x777975,s,1.36,d,.43,2.76,.43)
+ for(let s=0;s<31.54;s+=.205)b.caja(0xd6d5cd,s,7.18,-.086,.064,8.6,.176)
+ for(let d=0;d<21;d+=.22)b.caja(0xd9d7d0,-.066,7.18,d,.152,8.61,.062)
+ b.rotulo('⚜ Marianistas','#d1d1cb','#416288',14.8,9.22,-.203,19.5,3.45,pi,'66px Arial')
+ b.bloque(15.8,11,31.82,22)
+ for(const s of [656,692]){
+  caja(0x7d9781,s,.035,25,32,.08,21)
+  for(const d of [14.5,35.5])caja(0xf3ebcd,s,.092,d,31.5,.04,.12)
+  for(let m=s-16;m<s+16;m+=3.5)tubo(0x555a52,.052,m,.1,13,m,4.84,13)
+  for(let h=.5;h<4.8;h+=.28)caja(0x68756b,s,h,13,32,.02,.025)
+ }
+ for(const s of [610,645,668,696,710])arbol(s,10.34,1.48)
+ for(let m=588.7;m<597;m+=.97)caja(0xe9bc50,m,.063,5.9,.38,.01,2.34)
+ for(const s of [588.42,596.83])caja(0xfffcf4,s,.057,5,.127,.006,3)
+}
+;
+
+
+function estacionado66(g,v,s,d,ang,j){
+ const a=(v.tramo?v.tramo(s).yaw:v.yaw)+ang
+ coche30(g,...v.p(s,d),a,j,(x,z,w,l,a)=>caja66('muros',x,z,w,l,a))
+}
+function marcaAldi66(t,g,e,s,y,d,k,a){
+ const {caja,rotulo}=piezas66(t,g,e)
+ const dir=Math.round(Math.sin(a))
+ for(const [j,c,m] of [[0,0x243b80,1],[1,0xf45628,.923],[2,0xf5c73c,.834],[3,0x123a80,.749]]){
+  caja(c,s+dir*j*.038,y,d+(dir?0:j*.038),k*m,k*m,.08,a)
+ }
+ for(let j=0;j<3;j++)caja(0x54b8d7,s+dir*.192+(dir?0:j*.083*k-.094*k),y+.09*k,d+(dir?.097*k-j*.083*k:.192),k*.053,k*.344,.07,a).rotateZ(-.43)
+ rotulo('ALDI','#123a80','#fff',s+dir*.208,y-.191*k,d+(dir?0:.208),k*.685,k*.244,a)
+}
+function comercio66(t,g){
+ const v=aldi66,{caja,bloque,tubo,rotulo,p,xyz}=piezas66(t,g,v)
+ const blanco=0xe7e6df,gris=0x323d49,marco=0x515c64
+
+ caja(0xb1b1a9,31.12,4.27,16.18,62.35,.55,32.46)
+ for(const s of [1,9.3,17.6,25.9,34.2,51,60.9])for(const d of [1,10.2,21.5,31.25]){
+  if(d===1&&s>16&&s<55)continue
+  caja(0xc9c9bf,s,2,d,.52,4.2,.56)
+  caja(0xa6a498,s,.24,d,.66,.48,.68)
+  bloque(s,d,.65,.68)
+ }
+ for(let s=2;s<61;s+=5.82){
+  caja(0x828684,s,3.98,16,.33,.32,31.75)
+  for(const d of [7,15,27])caja(0xfff6d5,s+.34,3.92,d,.16,.046,2.1)
+ }
+ caja(0xeeeae3,31,2,0,62,4.13,.26)
+ for(const s of [13,34,53]){
+  caja(0x424c53,s,2.28,-.158,15.46,1.85,.15)
+  for(let m=-7.42;m<7.7;m+=1.38)caja(0x677076,s+m,2.28,-.246,.061,1.88,.083)
+ }
+ for(let s=1.5;s<60;s+=3.07)caja(0xb7bbb9,s,2.01,-.14,.026,4.01,.018)
+ bloque(31,0,62,.26)
+ for(const s of [0,62.11]){
+  if(s>0)for(const d of [5.89,27.7]){
+   caja(blanco,s,2.36,d,.38,4.06,9.96)
+   caja(0x62696c,s,.47,d,.5,.87,9.96)
+   bloque(s,d,.49,9.96)
+  }
+ }
+
+ caja(0x84934a,-1.02,.083,16,1.56,.092,32)
+ caja(blanco,-.04,.36,16,.37,.69,32.33)
+ bloque(-.04,16,.37,32.33)
+
+ caja(0x8c9393,31.11,9.38,16.18,62.62,.45,32.84)
+ caja(0x535f64,29,6.53,4.15,58.6,4.9,8.35)
+ caja(blanco,30.77,6.47,-.25,62.27,4.69,.55)
+ caja(blanco,-.18,6.31,16.13,.46,4.26,32.67)
+ for(let s=1.5;s<60;s+=3.07){
+  caja(0xadb3b1,s,6.61,-.536,.036,4.65,.042)
+  for(const d of [13,20,26]){
+   caja(0x95978b,s,5.2,d,2.9,1.42,.83)
+   for(let j=0;j<5;j++)caja([0xc3ac78,0xd78d5a,0x9ca582,0xb4bd9e,0xb6aaa5][j],s-1+j*.5,6.03,d,.42,.29,.45)
+  }
+  caja(0xfaf5e3,s,9.06,20,.21,.066,19)
+ }
+ for(const d of [0,32.4]){
+  caja(gris,31.02,9.31,d,63.66,.94,.83)
+  caja(marco,31.02,4.45,d,62.78,.44,.68)
+ }
+ const vidrio=new T.MeshPhongMaterial({color:0x567d8e,specular:0x839d9e,transparent:true,opacity:.57,depthWrite:false,side:T.DoubleSide})
+ for(const s of [-.21,62.34])caja(gris,s,9.37,16.15,1.04,1.17,33.52)
+ for(let j=0;j<16;j++){
+  const d=1.02+j*2
+  caja(vidrio,62.27,6.59,d,.087,4.38,1.985)
+  caja(marco,62.36,6.58,d-1,.105,4.38,.078)
+  caja(0xc4c2b9,-.47,6.26,d,.027,4.24,.037)
+ }
+ for(let j=0;j<30;j++){
+  const s=1.035+j*2.07
+  caja(j<15?blanco:vidrio,s,6.59,32.35,2.066,4.33,.16)
+  caja(marco,s-1,6.59,32.48,.055,4.4,.076)
+  caja(0x4c5c6e,s,8.52,-.559,2.043,.78,.062)
+ }
+ for(const d of [-.24,32.39]){
+  caja(gris,62.47,4.96,d,.73,10.08,1.19)
+  caja(gris,-.31,4.96,d,.64,10.05,1)
+ }
+
+ for(const d of [5.98,26.24]){
+  caja(0x273c44,62.33,2.11,d,.18,3.82,10.57)
+  for(let j=-2;j<=2;j++){
+   caja(vidrio,62.53,2.11,d+j*2.04,.08,3.64,1.97)
+   caja(0x62818a,62.41,2.96,d+j*2.04,.04,.55,1.96)
+   caja(marco,62.63,2.11,d+j*2.04-1,.12,3.77,.066)
+  }
+ }
+ for(const y of [6.68])caja(marco,62.46,y,16.25,.25,.082,32.16)
+ marcaAldi66(t,g,v,62.93,8.44,28.7,2.67,pi/2)
+ marcaAldi66(t,g,v,55.8,8.54,32.91,2.49,0)
+ marcaAldi66(t,g,v,-.72,8.41,5.65,2.56,-pi/2)
+ rotulo('P   PÀRQUING CLIENTS   ⛔','#293d54','#ffffff',42.35,3.65,32.69,11.86,1.04)
+ for(let j=0;j<4;j++)caja(0x333e46,54+j*1.41,2.01,-.16,1.21,2.53,.1)
+
+ const b=piezas66(t,g,avenida66)
+ b.caja(0x505b66,70,3.15,12.76,1.15,6.3,.82)
+ b.bloque(70,12.76,1.15,.82)
+ marcaAldi66(t,g,avenida66,70,6.35,13.16,3.25,0)
+ b.rotulo('ALDI','#153973','#fff',70,6.31,12.28,2.96,1.43,pi)
+ for(const s of [76,87])b.arbol(s,11.83,1,true)
+}
+function aparcamiento66(t,g){
+ const v=aldi66,{caja,bloque,tubo,piso,xyz}=piezas66(t,g,v)
+
+
+ const campo=[[-1,-5.7],[88,-6.41],[87,9.6],[53.6,45],[-1,39.12]]
+ const puntos=campo.map(([s,d])=>xyz(s,.047,d))
+ superficie66(g,pavimento30('asfalto'),[[puntos[0],puntos[1],puntos[2],puntos[3]],[puntos[0],puntos[3],puntos[4],puntos[4]]])
+ const via=piezas66(t,g,avenida66)
+ via.piso(121.8,24,9.63,35.6)
+ via.caja(0x777777,121.8,.032,17.4,9.7,.01,14.4)
+
+
+ const altura=s=>.048+1.54*limit8((s-12)/32,0,1)
+ piso(33,5.4,42,6.25,(x,z)=>altura(v.sd(x,z)[0]))
+ piso(31,18,62,35.9)
+ piso(39.6,37.1,33,12.86)
+ piso(68.08,9.55,14.8,39.6)
+ piso(78.55,4,6.31,8.2)
+ const sube=(s,d)=>xyz(s,altura(s),d)
+ superficie66(g,pavimento30('asfalto'),[[sube(12,2.3),sube(44,2.3),sube(44,8.5),sube(12,8.5)],
+  [sube(44,2.3),sube(54,2.3),sube(54,8.5),sube(44,8.5)]])
+ for(const d of [2.25,8.55]){
+  for(const [a,b] of [[12,44],[44,54]]){
+   const h=altura(b)-altura(a)
+   caja(0xbbbab2,(a+b)/2,.47+(altura(a)+altura(b))/2,d,Math.hypot(b-a,h),.9,.26).rotation.z=Math.atan2(h,b-a)
+   tubo(0x52575a,.053,a,altura(a)+.98,d,b,altura(b)+.98,d)
+   bloque((a+b)/2,d,b-a,.28)
+   t.Q(0x9d9a8f,sube(a,d),sube(b,d),xyz(b,.046,d),xyz(a,.046,d))
+  }
+ }
+ caja(0xd0cec7,54,1.24,5.43,.34,2.5,6.41)
+ bloque(54,5.43,.34,6.41)
+ for(const d of [13.32,27.7])for(let i=0;i<11;i++){
+  const s=5.1+i*2.69
+  caja(0xefeadd,s,.055,d,.083,.01,4.86)
+  if(i===1||i===5||i===7)estacionado66(g,v,s+1.33,d,0,i)
+ }
+ for(const [m,n] of [[22,6],[1.8,5]]){
+  for(let i=0;i<n;i++){
+   const s=m+i*2.7
+   caja(0xfaf4e1,s,.058,35.86,.096,.008,4.59)
+   if(i%3!==1)estacionado66(g,v,s+1.29,35.86,0,2*i)
+  }
+ }
+ for(let i=0;i<7;i++){
+  const d=2.2+i*2.55
+  caja(0xffffff,64.83,.061,d,4.67,.008,.077)
+  if(i===1||i===3||i===4)estacionado66(g,v,64.86,d+1.29,pi/2,i)
+ }
+ const salida=piezas66(t,g,ronda66)
+ salida.senal(806.84,8.04,'stop',-1)
+ salida.caja(0xf4f1d8,803,.057,7.23,7.95,.009,.31)
+ salida.piso(803,9.53,8.7,11.94)
+ salida.caja(0x727274,803,.04,10.8,8.94,.011,7.05)
+
+ for(const [a,n] of [[82,11],[131,7],[171,4]])for(let j=0;j<n;j++){
+  const s=a+j*2.71
+  via.piso(s,10.77,2.71,5.11,.126)
+  via.caja(0x817d76,s,.127,10.77,2.71,.012,4.92)
+  via.caja(0xfff9e8,s-1.3,.138,10.77,.075,.009,4.93)
+  if(j%4===0||j%4===2)estacionado66(g,avenida66,s,10.77,0,j+2)
+ }
+ const b=piezas66(t,g,lateral66)
+ for(let m=19;m<110;m+=2.68){
+  b.caja(0xfff6d8,m,.139,4.64,.075,.007,4.61,.14)
+  if(Math.floor(m)%5===1)estacionado66(g,lateral66,m+1.3,4.63,.14,Math.floor(m))
+ }
+ for(const s of [22,34,41,61,68,85,96,103])estacionado66(g,lateral66,s,-3.51,pi/2,s)
+ for(let m=14;m<109;m+=11.92){
+  if(m>39&&m<63)continue
+  b.arbol(m,7.88,1.04)
+ }
+ for(let i=0;i<18;i++)b.caja(0x454947,115,.057,-2.05+i*.244,.42,.01,.093)
+ b.caja(0x454947,120,3.61,4.13,7.6,3.73,.19)
+ for(const d of [4.25,4.38])for(const s of [117.6,122.4])b.caja(0x696b66,s,2.47,d,.17,4.93,.19)
+ for(let m=116.36;m<124;m+=.56)b.caja(0x96948c,m,3.68,4.27,.063,3.56,.064)
+}
+function horchateria66(t,g){
+ const v=avenida66,{caja,bloque,tubo,rotulo,arbol,xyz,p,a,piso}=piezas66(t,g,v)
+ const cal=0xefeadd,teja=0xad5439,metal=0x393435
+
+ const s=168.52,d=14.74
+ const [x,z]=p(s,d),frente=group(g,x,0,z)
+ frente.rotation.y=a(s)+pi
+ const b=banco8(frente),r=ruido17(65411)
+ function arcos(cantidad,ini,y,ancho,h,fondo){
+  for(let i=0;i<cantidad;i++){
+   const j=ini+i*ancho
+   arco33(b,j,y,fondo,ancho-.46,h,0x263336,0xd7cec0,.14)
+   for(let m=-2;m<=2;m++)b.B(0x584b41,j+m*(ancho-.62)/5,y+h*.35,fondo+.13,.049,h*.68,.075)
+   b.B(metal,j,y+.89,fondo+.17,ancho-.4,.063,.078)
+   for(let k=-4;k<=4;k++)b.B(metal,j+k*(ancho-.52)/10,y+.47,fondo+.17,.023,.93,.039)
+  }
+ }
+ b.B(cal,0,1.96,-1.7,10.26,4.03,3.39)
+ b.B(cal,1.79,4.76,-7.2,13.8,9.54,8.48)
+ for(const y of [5.74,9.31]){
+  b.B(0xd0bda0,1.79,y,-2.62,14.03,.22,1.41)
+  b.B(0xbba683,8.67,y,-7.59,1.18,.24,10.3)
+ }
+ for(let m=-4.5;m<8.55;m+=.68)b.B(0x524438,m,5.51,-2.57,.14,.35,1.25)
+ for(const m of [-5.03,-7.72,-10.16])for(const y of [3.81,7.56]){
+  b.B(0x644d42,8.73,y,m,.21,2.11,1.51)
+  b.B(0x2d3f41,8.87,y,m,.17,1.81,1.19)
+  b.B(0xece2d2,8.98,y,m,.053,1.81,.076)
+  b.B(0xafa08b,8.94,y-.98,m,.53,.14,1.63)
+ }
+ for(let j=0;j<20;j++)b.B(0xaa543c,8.26,9.66,-3.04-j*.44,2.21,.23,.55).rotation.z=-.22
+ for(let j=0;j<5;j++)b.B(0x55453a,-3.31+j*2.58,6.35,-2.52,2.32,.19,1.06)
+ b.B(0x375433,5.08,1.03,-.33,.68,2.08,.88)
+ for(let m=4.2;m<11.15;m+=.49)b.O(0x517139,8.7,.64+r()*1.48,-m,.76,.93,.8)
+ b.B(cal,-7.57,2.38,-5.5,5.25,4.89,8.47)
+ arcos(3,-3.39,.14,3.39,3.06,0)
+ arcos(5,-3.36,6.53,2.57,2.45,-2.91)
+ arcos(2,-8.84,1,2.46,3.13,-1.19)
+ for(const [j,l,y,w] of [[0,10.53,4.05,.27],[1.8,14.18,9.69,-2.55],[-7.6,5.81,5.08,-.85]]){
+  b.B(teja,j,y,w-1.11,l,.24,2.73).rotation.x=.17
+  b.B(0xdac6a9,j,y-.35,w,l,.16,.28)
+  for(let i=-l/2;i<l/2;i+=.17)b.R(0xc87851,.067,j+i,y-.193,w+.21,j+i,y+.202,w-2.06,6)
+ }
+ for(const i of [-5,-1.71,1.71,5]){
+  b.B(metal,i,2.88,.18,.142,.16,.68)
+  b.B(metal,i,3.08,.44,.091,.33,.079)
+  b.O(0xfff8de,i,3.37,.46,.32,.32,.32)
+ }
+ for(let i=0;i<75;i++){
+  const u=r()*4.7+1.24
+  b.O(i%3?0x3e5b2b:0x667842,u,4.19+r()*1.04-(u>4.38?r()*3:0),.24,.52,.52,.27)
+ }
+
+ for(const h of [4.67,6.72,8.73,10.77])b.B(metal,-4.73,h,-1.17,.102,.107,4.61)
+ b.B(metal,-4.73,7.77,.72,.21,6.79,.27)
+ b.B(metal,-4.73,7.53,-3.37,.154,6.6,.19)
+ for(const k of [-1,1]){
+  for(const [i,c] of [...'HORCHATA'].entries()){
+   if(k===1)b.B(0x313236,-4.73,10.69-i*.751,.87,.27,.754,.74)
+   texto8(frente,c,'#303133','#fff7db',-4.73+k*.15,10.69-i*.751,.87,.678,.75,k*pi/2)
+  }
+  if(k===1)b.B(0x2a292c,-4.73,4.47,.72,.27,1.16,3.22)
+  texto8(frente,'DANIEL','#252332','#ef6260',-4.73+k*.147,4.47,.72,3.17,1.16,k*pi/2)
+ }
+ b.done()
+ bloque(s,16.49,10.24,3.46)
+ bloque(s-1.78,21.94,13.8,8.59)
+ bloque(s+7.61,20.23,5.26,8.47)
+ piso(s,12.76,19,3.98,.126,true)
+
+ const l=piezas66(t,g,lateral66)
+ for(const [a,b] of [[36,50.48],[57.82,65.6]]){
+  l.caja(0xc79273,(a+b)/2,1.56,-6.32,b-a,3.23,.37)
+  l.bloque((a+b)/2,-6.32,b-a,.37)
+  for(let u=a+1.1;u<b-1;u+=3.63){
+   l.caja(0x414045,u,1.56,-6.12,1.96,.81,.122)
+   for(let m=0;m<8;m++)l.caja(0xc79d8d,u-.88+m*.23,1.56,-6.04,.04,.89,.06)
+  }
+ }
+ for(const m of [50.5,57.82]){
+  l.caja(cal,m,1.91,-6.2,.53,3.87,.55)
+  t.O(0xfff5e1,...l.xyz(m,4.09,-6.2),.34,.34,.34)
+ }
+ l.rotulo('Daniel','#92322f','#fff7dc',60.6,3.19,-6.05,3,1.11)
+ l.caja(cal,49,3.02,-20,17,6.1,14)
+ l.bloque(49,-20,17,14)
+
+ caja(0xdfd5c1,117,6.31,-25,64,12.65,14.7)
+ bloque(117,-25,64,14.7)
+ caja(0xb5afa3,117,1.29,-17.57,64,2.64,.23)
+ for(const m of [101,127])caja(0x405561,m,7.1,-17.54,16.17,2.2,.25)
+ for(let m=91;m<148;m+=.34){
+  const y=1.15+.45*Math.sin(m*1.65)
+  tubo([0x673d50,0x496a72,0x806058][Math.floor(m/7)%3],.134,m,y,-17.41,m+.66,y+.52,-17.41,5)
+ }
+ for(let m=78;m<185;m+=7.73)arbol(m,-9.43,.93)
+}
+function parque66(t,g){
+ const v=avenida66,{caja,bloque,tubo,arbol,piso}=piezas66(t,g,v)
+ for(const [ini,fin] of [[17,47],[51,83],[88,113]]){
+  const b=piezas66(t,g,lateral66)
+  b.caja(0xb27659,(ini+fin)/2,.57,8.33,fin-ini,1.18,.34)
+  b.bloque((ini+fin)/2,8.33,fin-ini,.35)
+  for(let m=ini;m<fin;m+=.29)b.tubo(0xb9bdb4,.023,m,1.1,8.33,m,2.92,8.55,5)
+  b.caja(0xbfc4b9,(ini+fin)/2,2.57,8.51,fin-ini,.071,.061)
+  for(let s=ini+3.1;s<fin;s+=9)b.arbol(s,9.66,1.37,s<30)
+ }
+ const r=piezas66(t,g,ronda66)
+ for(const [i,j] of [[808,820]]){
+  r.caja(0xa8593a,(i+j)/2,.339,-8.6,j-i,.68,.38)
+  r.bloque((i+j)/2,-8.6,j-i,.38)
+  for(let m=i;m<j;m+=.37)r.tubo(0x727975,.017,m,.66,-8.6,m,2.12,-8.6,5)
+ }
+
+ for(const s of [155,166,178]){
+  caja(0x51534d,s,.49,-8.58,.44,.89,.41)
+  bloque(s,-8.58,.44,.41)
+ }
+
+ for(const [i,j] of [[24,43],[50,66]]){
+  caja(0xb86546,(i+j)/2,.42,-11.33,j-i,.85,.39)
+  bloque((i+j)/2,-11.33,j-i,.4)
+  for(let m=i;m<j;m+=.32)tubo(0x797e74,.018,m,.78,-11.33,m,2.4,-11.33,5)
+  for(let m=i+1.76;m<j;m+=2.72)estacionado66(g,v,m,-14.5,0,Math.floor(m))
+ }
+ for(let m=147;m<188;m+=6){
+  caja(0x8c975e,m,.013,-24.4,6,.1,18)
+  arbol(m,-22.3,1.34)
+  caja(0x96564a,m,.061,-13.21,6,.065,2.29)
+  tubo(0x4c4946,.069,m,0,-7.46,m,.92,-7.46)
+  bloque(m,-7.46,.17,.17)
+ }
+ for(const s of [178,182]){
+  caja(0x384343,s,1.34,-10.07,.124,2.69,.13)
+  bloque(s,-10.07,.126,.14)
+ }
+ caja(0x374245,180,2.7,-9.41,4.58,.18,1.88)
+ caja(0x586365,180,1.41,-10.4,4.13,2.24,.08)
+ caja(0x966847,180,.59,-9.56,2.83,.133,.53)
+ piso(180,-9,5,4,.126,true)
 }
 ;
 
@@ -89833,7 +91044,9 @@ function margenLindeXQC(e,s,lado,tipo){
  const margen=tipo==='banco'?1.24:radio+.32
  for(const ds of [-margen,-margen*.5,0,margen*.5,margen]){
   const [u,v]=e.p(s+ds,d)
-  if(sector32(u,v,1.35)||pasoArago24(u,v,.6,false)!==null||pasoOrxata23(u,v,.6,false)!==null||
+
+
+  if(sector66(u,v,.6)||sector32(u,v,1.35)||pasoArago24(u,v,.6,false)!==null||pasoOrxata23(u,v,.6,false)!==null||
      acceso4(u,v,.45)!==null||zonaRetenXQC(u,v,.6))return
   for(const a of [.54,1.42]){
    const [x,z]=e.p(s+ds,d+lado*((tipo==='banco'?.34:radio)+a))
@@ -89978,7 +91191,7 @@ function* andenesLindeXQC(g,e,l){
    let w=0
    for(let j=.24;j<4.3;j+=.47){
     const [u,v]=e.p(s,lado*(d+j))
-    if(calzada3(u,v,.02)||mar3(u,v)||sector32(u,v,.26)||pasoArago24(u,v,.08,false)!==null||
+    if(calzada3(u,v,.02)||mar3(u,v)||sector66(u,v,.26)||sector32(u,v,.26)||pasoArago24(u,v,.08,false)!==null||
        pasoOrxata23(u,v,.08,false)!==null||zonaRetenXQC(u,v,.4))break
     w=j+.16
     if(bloque3(u,v,.08))break
